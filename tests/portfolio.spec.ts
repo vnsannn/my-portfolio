@@ -14,19 +14,21 @@ test.describe('Portfolio UI and navigation flows', () => {
       'https://www.facebook.com/vnsannn',
     );
 
-    // Square side-by-side social tiles centered with spacing
-    const socialJustify = await page
-      .locator('.social-tiles')
-      .evaluate((el) => getComputedStyle(el).justifyContent);
-    expect(socialJustify).toBe('center');
+    // Desktop Direct Channels show stacked full-width rows with handles
     const ghBox = await page.getByRole('link', { name: /GitHub/i }).boundingBox();
     const fbBox = await page.getByRole('link', { name: /Facebook/i }).boundingBox();
     expect(ghBox).not.toBeNull();
     expect(fbBox).not.toBeNull();
-    expect(ghBox!.width).toBeLessThanOrEqual(100);
-    expect(ghBox!.height).toBeGreaterThanOrEqual(64);
-    expect(Math.abs(ghBox!.y - fbBox!.y)).toBeLessThan(2);
-    expect(fbBox!.x).toBeGreaterThan(ghBox!.x + ghBox!.width);
+    expect(ghBox!.width).toBeGreaterThan(180);
+    expect(fbBox!.y).toBeGreaterThan(ghBox!.y + ghBox!.height);
+    await expect(page.locator('.social-tiles .social-handle').first()).toBeVisible();
+    await expect(page.locator('.social-tiles .social-handle').first()).toContainText('@vnsannn');
+
+    // Desktop hero copy remains left-aligned
+    const heroAlign = await page
+      .locator('.hero-copy')
+      .evaluate((el) => getComputedStyle(el).textAlign);
+    expect(heroAlign).not.toBe('center');
 
     // Colored SVG icons inside all 15 stack matrix badges with uniform 1px border
     await expect(page.locator('#journey .stack-tags li svg')).toHaveCount(15);
@@ -331,6 +333,29 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('.status-pill')).toBeHidden();
     await expect(page.locator('.meta-status-mobile')).toBeVisible();
     await expect(page.locator('.meta-status-mobile')).toContainText('Still learning');
+    const mobileHeroAlign = await page
+      .locator('.hero-copy')
+      .evaluate((el) => getComputedStyle(el).textAlign);
+    const mobileCtaJustify = await page
+      .locator('.hero-ctas')
+      .evaluate((el) => getComputedStyle(el).justifyContent);
+    expect(mobileHeroAlign).toBe('center');
+    expect(mobileCtaJustify).toBe('center');
+
+    // Mobile Direct Channels show centered side-by-side square box tiles without handles
+    const mobileSocialJustify = await page
+      .locator('.social-tiles')
+      .evaluate((el) => getComputedStyle(el).justifyContent);
+    expect(mobileSocialJustify).toBe('center');
+    const mGhBox = await page.getByRole('link', { name: /GitHub/i }).boundingBox();
+    const mFbBox = await page.getByRole('link', { name: /Facebook/i }).boundingBox();
+    expect(mGhBox).not.toBeNull();
+    expect(mFbBox).not.toBeNull();
+    expect(mGhBox!.width).toBeLessThanOrEqual(100);
+    expect(mGhBox!.height).toBeGreaterThanOrEqual(64);
+    expect(Math.abs(mGhBox!.y - mFbBox!.y)).toBeLessThan(2);
+    expect(mFbBox!.x).toBeGreaterThan(mGhBox!.x + mGhBox!.width);
+    await expect(page.locator('.social-tiles .social-handle').first()).toBeHidden();
     const headerBefore = await page.locator('.site-header').boundingBox();
     const mainBefore = await page.locator('main').boundingBox();
     const progBefore = await page.locator('#scroll-progress').boundingBox();
@@ -396,5 +421,28 @@ test.describe('Portfolio UI and navigation flows', () => {
       innerWidth: window.innerWidth,
     }));
     expect(labOverflow.scrollWidth).toBeLessThanOrEqual(labOverflow.innerWidth);
+  });
+
+  test('shows centered square social tiles on tablet (768px)', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/');
+    await page.locator('#contact .social-tiles').scrollIntoViewIfNeeded();
+    const tabMetrics = await page.evaluate(() => {
+      const list = document.querySelector('#contact .social-tiles');
+      const gh = document.querySelector('#contact a[aria-label*="GitHub"]');
+      const fb = document.querySelector('#contact a[aria-label*="Facebook"]');
+      return {
+        justify: list ? getComputedStyle(list).justifyContent : '',
+        gh: gh ? gh.getBoundingClientRect().toJSON() : null,
+        fb: fb ? fb.getBoundingClientRect().toJSON() : null,
+      };
+    });
+    expect(tabMetrics.justify).toBe('center');
+    expect(tabMetrics.gh).not.toBeNull();
+    expect(tabMetrics.fb).not.toBeNull();
+    expect(tabMetrics.gh.width).toBeLessThanOrEqual(100);
+    expect(tabMetrics.gh.height).toBeGreaterThanOrEqual(64);
+    expect(Math.abs(tabMetrics.gh.y - tabMetrics.fb.y)).toBeLessThan(2);
+    expect(tabMetrics.fb.x).toBeGreaterThan(tabMetrics.gh.x + tabMetrics.gh.width);
   });
 });
