@@ -1,0 +1,1137 @@
+---
+import {
+  DEFAULT_RR_PROCESSES,
+  JAVA_PROGRAMS,
+  JAVA_REPO_BASE,
+  PYTHON_PROGRAMS,
+  PYTHON_REPO_BASE,
+  QUIZ_QUESTIONS,
+  SHIPPING_FEE,
+  STORE_CATALOG,
+} from '../lib/terminalPrograms';
+import type { PlaygroundSuite } from '../types/playground';
+
+interface Props {
+  suite: PlaygroundSuite;
+}
+
+const { suite } = Astro.props;
+const programs = suite === 'java-suite' ? JAVA_PROGRAMS : PYTHON_PROGRAMS;
+const repoBase = suite === 'java-suite' ? JAVA_REPO_BASE : PYTHON_REPO_BASE;
+const defaultProgram = programs[0];
+
+const payloadJson = JSON.stringify({
+  suite,
+  repoBase,
+  programs,
+  catalog: STORE_CATALOG,
+  shippingFee: SHIPPING_FEE,
+  questions: QUIZ_QUESTIONS,
+  rrProcesses: DEFAULT_RR_PROCESSES,
+});
+---
+
+<section class="playground-section" aria-labelledby="playground">
+  <div class="playground-header">
+    <div>
+      <h2 id="playground">Try It Yourself</h2>
+      <p class="playground-sub">
+        Pick a file from the dropdown, click <strong>Run</strong>, and interact with the real CLI prompts right in the terminal.
+      </p>
+    </div>
+    <a
+      id="term-source-link"
+      class="source-link"
+      href={`${repoBase}${defaultProgram.sourcePath}`}
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      <span>View Source</span>
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M7 17 17 7"></path>
+        <path d="M7 7h10v10"></path>
+      </svg>
+    </a>
+  </div>
+
+  <div class="terminal-shell">
+    <div class="terminal-toolbar">
+      <div class="toolbar-left">
+        <label for="term-file-select" class="sr-only">Select source file</label>
+        <select id="term-file-select" class="file-select" aria-label="Select source file">
+          {programs.map((prog) => (
+            <option value={prog.id}>{prog.filename}</option>
+          ))}
+        </select>
+        <span id="term-summary" class="toolbar-summary">{defaultProgram.summary}</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn-primary term-btn" id="term-run-btn">Run</button>
+        <button type="button" class="btn-secondary term-btn" id="term-stop-btn" disabled>Stop (EOF)</button>
+        <button type="button" class="btn-secondary term-btn" id="term-clear-btn">Clear</button>
+      </div>
+    </div>
+
+    <div class="terminal-status-bar">
+      <span class="term-dots" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </span>
+      <span id="term-cmd-preview" class="term-cmd">$ {defaultProgram.command}</span>
+      <span id="term-state-badge" class="term-state">idle</span>
+    </div>
+
+    <div id="term-screen" class="terminal-screen">
+      <pre id="term-output" class="terminal-output" aria-live="polite">Select a file and click "Run" to start the interactive terminal session.</pre>
+      <form id="term-input-form" class="terminal-input-row" hidden>
+        <span id="term-prompt-label" class="term-prompt">[&gt;]</span>
+        <input
+          id="term-input"
+          type="text"
+          class="term-input"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Terminal input"
+          placeholder="Type input and press Enter"
+        />
+        <button type="submit" class="enter-btn">Enter</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script id="term-playground-data" type="application/json" set:html={payloadJson}></script>
+
+<script is:inline>
+  (function () {
+    var dataEl = document.getElementById('term-playground-data');
+    if (!dataEl) return;
+    var cfg = JSON.parse(dataEl.textContent || '{}');
+    var programs = cfg.programs || [];
+    var repoBase = cfg.repoBase || '';
+
+    var selectEl = document.getElementById('term-file-select');
+    var summaryEl = document.getElementById('term-summary');
+    var sourceLink = document.getElementById('term-source-link');
+    var cmdPreview = document.getElementById('term-cmd-preview');
+    var stateBadge = document.getElementById('term-state-badge');
+    var runBtn = document.getElementById('term-run-btn');
+    var stopBtn = document.getElementById('term-stop-btn');
+    var clearBtn = document.getElementById('term-clear-btn');
+    var outputEl = document.getElementById('term-output');
+    var screenEl = document.getElementById('term-screen');
+    var inputForm = document.getElementById('term-input-form');
+    var promptLabel = document.getElementById('term-prompt-label');
+    var inputEl = document.getElementById('term-input');
+
+    var activeSession = null;
+
+    function getProgramMeta(id) {
+      return programs.find(function (p) { return p.id === id; }) || programs[0];
+    }
+
+    function updateMetaUI() {
+      var meta = getProgramMeta(selectEl.value);
+      if (!meta) return;
+      if (summaryEl) summaryEl.textContent = meta.summary;
+      if (sourceLink) sourceLink.href = repoBase + meta.sourcePath;
+      if (cmdPreview) cmdPreview.textContent = '$ ' + meta.command;
+    }
+
+    function setRunningState(running) {
+      if (stateBadge) {
+        stateBadge.textContent = running ? 'running' : 'idle';
+        stateBadge.classList.toggle('is-running', running);
+      }
+      if (stopBtn) stopBtn.disabled = !running;
+      if (inputForm) inputForm.hidden = !running;
+      if (running && inputEl) inputEl.focus();
+    }
+
+    function clearOutput() {
+      if (outputEl) outputEl.textContent = '';
+    }
+
+    function println(line) {
+      if (!outputEl) return;
+      outputEl.textContent = outputEl.textContent
+        ? outputEl.textContent + '\n' + (line === undefined ? '' : line)
+        : (line === undefined ? '' : line);
+      if (screenEl) screenEl.scrollTop = screenEl.scrollHeight;
+    }
+
+    function setPrompt(text) {
+      if (promptLabel) promptLabel.textContent = text;
+    }
+
+    function endSession(msg) {
+      if (msg) println(msg);
+      println('[Process exited with status 0]');
+      activeSession = null;
+      setRunningState(false);
+    }
+
+    function fmtPeso(value) {
+      return Number(value).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    function randInt(min, max) {
+      return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    /* ---------------- JAVA STATE MACHINES ---------------- */
+    function startBanking() {
+      var accounts = [];
+      var current = null;
+      var step = 'menu';
+      var draft = {};
+
+      function showMainMenu() {
+        println('');
+        println('Banking System');
+        println('  [1] Open Account');
+        println('  [2] Login');
+        println('  [3] Exit');
+        println('');
+        setPrompt('  [>] Enter your choice:');
+        step = 'menu';
+      }
+
+      function showAuthMenu() {
+        println('');
+        println('--- account: ' + current.name + ' (#' + current.number + ') ---');
+        println('  [1] Check Balance');
+        println('  [2] Deposit');
+        println('  [3] Withdraw');
+        println('  [4] Logout');
+        println('');
+        setPrompt('  [>] Enter your choice:');
+        step = 'auth_menu';
+      }
+
+      showMainMenu();
+
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+
+          if (step === 'menu') {
+            if (raw === '1') {
+              draft = {};
+              println('\n--- open account ----------------------------------------');
+              setPrompt('  [>] Enter your name:');
+              step = 'open_name';
+            } else if (raw === '2') {
+              if (accounts.length === 0) {
+                println('  [!] No accounts found yet. Open an account first.');
+                showMainMenu();
+                return;
+              }
+              println('\n--- login -----------------------------------------------');
+              setPrompt('  [>] Enter account number:');
+              step = 'login_num';
+            } else if (raw === '3') {
+              endSession('  [i] Closing the Banking System.');
+            } else {
+              println('  [!] Invalid choice. Enter 1 to 3.');
+              showMainMenu();
+            }
+          } else if (step === 'open_name') {
+            draft.name = raw;
+            setPrompt('  [>] Enter your account number:');
+            step = 'open_num';
+          } else if (step === 'open_num') {
+            draft.number = raw;
+            setPrompt('  [>] Enter 4-digit PIN:');
+            step = 'open_pin';
+          } else if (step === 'open_pin') {
+            if (!/^\d{4}$/.test(raw)) {
+              println('  [!] PIN must be exactly 4 digits.');
+              setPrompt('  [>] Enter 4-digit PIN:');
+              return;
+            }
+            draft.pin = raw;
+            setPrompt('  [>] Enter opening deposit (PHP):');
+            step = 'open_dep';
+          } else if (step === 'open_dep') {
+            var dep = parseFloat(raw);
+            if (!draft.name) {
+              println('  [!] Name cannot be empty. Nothing was saved.');
+            } else if (!draft.number) {
+              println('  [!] Account number cannot be empty. Nothing was saved.');
+            } else if (accounts.some(function (a) { return a.number === draft.number; })) {
+              println('  [!] That account number already exists. Nothing was saved.');
+            } else if (isNaN(dep) || dep < 0) {
+              println('  [!] Invalid opening deposit. Nothing was saved.');
+            } else {
+              accounts.push({ name: draft.name, number: draft.number, pin: draft.pin, balance: dep });
+              println('  [OK] Account opened for ' + draft.name + ' (#' + draft.number + ') with PHP ' + fmtPeso(dep) + '.');
+            }
+            showMainMenu();
+          } else if (step === 'login_num') {
+            draft.loginNum = raw;
+            setPrompt('  [>] Enter PIN:');
+            step = 'login_pin';
+          } else if (step === 'login_pin') {
+            var found = accounts.find(function (a) {
+              return a.number === draft.loginNum && a.pin === raw;
+            });
+            if (!found) {
+              println('  [!] Invalid account number or PIN.');
+              showMainMenu();
+            } else {
+              current = found;
+              println('  [OK] Welcome back, ' + current.name + '.');
+              showAuthMenu();
+            }
+          } else if (step === 'auth_menu') {
+            if (raw === '1') {
+              println('  [i] Balance: PHP ' + fmtPeso(current.balance));
+              showAuthMenu();
+            } else if (raw === '2') {
+              setPrompt('  [>] Deposit amount (PHP):');
+              step = 'deposit';
+            } else if (raw === '3') {
+              setPrompt('  [>] Withdrawal amount (PHP):');
+              step = 'withdraw';
+            } else if (raw === '4') {
+              println('  [i] Logged out of #' + current.number + '.');
+              current = null;
+              showMainMenu();
+            } else {
+              println('  [!] Invalid choice. Enter 1 to 4.');
+              showAuthMenu();
+            }
+          } else if (step === 'deposit') {
+            var d = parseFloat(raw);
+            if (isNaN(d) || d <= 0) {
+              println('  [!] Amount must be greater than 0.');
+            } else {
+              current.balance = Math.round((current.balance + d) * 100) / 100;
+              println('  [OK] Deposited PHP ' + fmtPeso(d) + '. Balance: PHP ' + fmtPeso(current.balance));
+            }
+            showAuthMenu();
+          } else if (step === 'withdraw') {
+            var w = parseFloat(raw);
+            if (isNaN(w) || w <= 0) {
+              println('  [!] Amount must be greater than 0.');
+            } else if (w > current.balance) {
+              println('  [!] Insufficient balance. Available: PHP ' + fmtPeso(current.balance));
+            } else {
+              current.balance = Math.round((current.balance - w) * 100) / 100;
+              println('  [OK] Withdrew PHP ' + fmtPeso(w) + '. Balance: PHP ' + fmtPeso(current.balance));
+            }
+            showAuthMenu();
+          }
+        },
+        onEof: function () {
+          endSession('\n  [i] Input ended. Closing the Banking System.');
+        },
+      };
+    }
+
+    function startCart() {
+      var catalog = (cfg.catalog || []).map(function (p) {
+        return { name: p.name, price: p.price, stock: p.stock };
+      });
+      var cart = [];
+      var step = 'menu';
+      var selected = null;
+      var shipFee = Number(cfg.shippingFee || 50);
+
+      function showMenu() {
+        println('');
+        println('Shopping Cart System');
+        println('  [1] View Products');
+        println('  [2] View Cart');
+        println('  [3] Exit');
+        println('');
+        setPrompt('  [>] Enter your choice:');
+        step = 'menu';
+      }
+
+      function showCatalog() {
+        println('\n--- view products ---------------------------------------');
+        println('  #    Product                     Price    Stock');
+        println('  ---------------------------------------------');
+        catalog.forEach(function (p, i) {
+          println('  ' + (i + 1) + '    ' + p.name.padEnd(20, ' ') + ' ' + fmtPeso(p.price).padStart(10, ' ') + ' ' + String(p.stock).padStart(8, ' '));
+        });
+        println('\n  [i] Type a product name to add it, or leave blank to go back.');
+        setPrompt('  [>] Product name:');
+        step = 'pick_prod';
+      }
+
+      showMenu();
+
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+
+          if (step === 'menu') {
+            if (raw === '1') {
+              showCatalog();
+            } else if (raw === '2') {
+              println('\n--- view cart -------------------------------------------');
+              if (cart.length === 0) {
+                println('  [i] Your cart is empty.');
+              } else {
+                var sub = 0;
+                cart.forEach(function (line, i) {
+                  var ls = line.price * line.qty;
+                  sub += ls;
+                  println('  ' + (i + 1) + '. ' + line.name + ' x' + line.qty + ' = PHP ' + fmtPeso(ls));
+                });
+                println('  -------------------------------------------------------');
+                println('  Subtotal : PHP ' + fmtPeso(sub));
+                println('  Shipping : PHP ' + fmtPeso(shipFee));
+                println('  Total    : PHP ' + fmtPeso(sub + shipFee));
+              }
+              showMenu();
+            } else if (raw === '3') {
+              endSession('  [i] Closing the Shopping Cart System.');
+            } else {
+              println('  [!] Invalid choice. Enter 1 to 3.');
+              showMenu();
+            }
+          } else if (step === 'pick_prod') {
+            if (!raw) {
+              showMenu();
+              return;
+            }
+            var found = catalog.find(function (p) { return p.name.toLowerCase() === raw.toLowerCase(); });
+            if (!found) {
+              println('  [!] Product not found. Try Ballpen, Notebook, Pencil, Eraser, Ruler, or Backpack.');
+              return;
+            }
+            selected = found;
+            setPrompt('  [>] Quantity for ' + selected.name + ' (stock ' + selected.stock + '):');
+            step = 'pick_qty';
+          } else if (step === 'pick_qty') {
+            var q = parseInt(raw, 10);
+            if (isNaN(q) || q <= 0 || q > selected.stock) {
+              println('  [!] Enter a valid quantity between 1 and ' + selected.stock + '.');
+              return;
+            }
+            selected.stock -= q;
+            var existing = cart.find(function (c) { return c.name === selected.name; });
+            if (existing) existing.qty += q;
+            else cart.push({ name: selected.name, price: selected.price, qty: q });
+            println('  [OK] ' + selected.name + ' x' + q + ' added to the cart.');
+            setPrompt('  [>] Is that all? (Y/N):');
+            step = 'done_adding';
+          } else if (step === 'done_adding') {
+            if (raw.toLowerCase() === 'y') showMenu();
+            else {
+              setPrompt('  [>] Product name:');
+              step = 'pick_prod';
+            }
+          }
+        },
+        onEof: function () {
+          endSession('\n  [i] Input ended. Closing the Shopping Cart System.');
+        },
+      };
+    }
+
+    function startTasks() {
+      var tasks = [];
+      var step = 'menu';
+      var draft = {};
+
+      function showMenu() {
+        println('');
+        println('Task Management System');
+        println('  ' + tasks.length + ' task/s on the board');
+        println('  [1] Add Task');
+        println('  [2] View Tasks');
+        println('  [3] Mark Task Done');
+        println('  [4] Remove Task');
+        println('  [5] Exit');
+        println('');
+        setPrompt('  [>] Enter your choice:');
+        step = 'menu';
+      }
+
+      function printTasks() {
+        if (tasks.length === 0) {
+          println('  [i] Nothing here yet. Use [1] Add Task.');
+          return;
+        }
+        tasks.forEach(function (t, i) {
+          println('  [' + (i + 1) + '] ' + (t.done ? '[DONE] ' : '[OPEN] ') + t.title + ' (' + t.owner + ', P' + t.priority + ')');
+        });
+      }
+
+      showMenu();
+
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+          if (step === 'menu') {
+            if (raw === '1') {
+              draft = {};
+              setPrompt('  [>] Enter task title:');
+              step = 't_title';
+            } else if (raw === '2') {
+              printTasks();
+              showMenu();
+            } else if (raw === '3') {
+              printTasks();
+              if (tasks.length === 0) { showMenu(); return; }
+              setPrompt('  [>] Task number to mark done:');
+              step = 't_done';
+            } else if (raw === '4') {
+              printTasks();
+              if (tasks.length === 0) { showMenu(); return; }
+              setPrompt('  [>] Task number to remove:');
+              step = 't_rm';
+            } else if (raw === '5') {
+              endSession('  [i] Closing the Task Management System.');
+            } else {
+              println('  [!] Invalid choice. Enter 1 to 5.');
+              showMenu();
+            }
+          } else if (step === 't_title') {
+            draft.title = raw;
+            setPrompt('  [>] Enter owner name:');
+            step = 't_owner';
+          } else if (step === 't_owner') {
+            draft.owner = raw;
+            setPrompt('  [>] Priority (1=High, 2=Med, 3=Low):');
+            step = 't_pri';
+          } else if (step === 't_pri') {
+            var p = parseInt(raw, 10);
+            if (!draft.title || !draft.owner) {
+              println('  [!] Title and owner cannot be empty.');
+            } else if (isNaN(p) || p < 1 || p > 3) {
+              println('  [!] Priority must be 1, 2, or 3.');
+            } else {
+              tasks.push({ title: draft.title, owner: draft.owner, priority: p, done: false });
+              println('  [OK] Task saved.');
+            }
+            showMenu();
+          } else if (step === 't_done') {
+            var idx = parseInt(raw, 10) - 1;
+            if (isNaN(idx) || idx < 0 || idx >= tasks.length) println('  [!] Invalid task number.');
+            else {
+              tasks[idx].done = true;
+              println('  [OK] Marked done: ' + tasks[idx].title);
+            }
+            showMenu();
+          } else if (step === 't_rm') {
+            var ridx = parseInt(raw, 10) - 1;
+            if (isNaN(ridx) || ridx < 0 || ridx >= tasks.length) println('  [!] Invalid task number.');
+            else {
+              var removed = tasks.splice(ridx, 1)[0];
+              println('  [OK] Removed: ' + removed.title);
+            }
+            showMenu();
+          }
+        },
+        onEof: function () {
+          endSession('\n  [i] Input ended. Closing the Task Management System.');
+        },
+      };
+    }
+
+    function startContacts() {
+      var contacts = [];
+      var step = 'menu';
+      var draft = {};
+
+      function showMenu() {
+        println('');
+        println('Contact Management System');
+        println('  [1] Add Contact');
+        println('  [2] View Contacts');
+        println('  [3] Remove Contact');
+        println('  [4] Exit');
+        println('');
+        setPrompt('  [>] Enter your choice:');
+        step = 'menu';
+      }
+
+      function printContacts() {
+        if (contacts.length === 0) {
+          println('  [i] No contacts saved yet.');
+          return;
+        }
+        contacts.forEach(function (c, i) {
+          println('  [' + (i + 1) + '] ' + c.name + ' (' + c.age + ') | ' + c.email + ' | ' + c.phone);
+        });
+      }
+
+      showMenu();
+
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+          if (step === 'menu') {
+            if (raw === '1') {
+              draft = {};
+              setPrompt('  [>] Enter name:');
+              step = 'c_name';
+            } else if (raw === '2') {
+              printContacts();
+              showMenu();
+            } else if (raw === '3') {
+              printContacts();
+              if (contacts.length === 0) { showMenu(); return; }
+              setPrompt('  [>] Contact number to remove:');
+              step = 'c_rm';
+            } else if (raw === '4') {
+              endSession('  [i] Closing the Contact Management System.');
+            } else {
+              println('  [!] Invalid choice. Enter 1 to 4.');
+              showMenu();
+            }
+          } else if (step === 'c_name') {
+            draft.name = raw;
+            setPrompt('  [>] Enter age (1-120):');
+            step = 'c_age';
+          } else if (step === 'c_age') {
+            draft.age = parseInt(raw, 10);
+            setPrompt('  [>] Enter email:');
+            step = 'c_email';
+          } else if (step === 'c_email') {
+            draft.email = raw;
+            setPrompt('  [>] Enter phone:');
+            step = 'c_phone';
+          } else if (step === 'c_phone') {
+            if (!draft.name) println('  [!] Name cannot be empty.');
+            else if (isNaN(draft.age) || draft.age < 1 || draft.age > 120) println('  [!] Age must be 1 to 120.');
+            else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) println('  [!] Invalid email address.');
+            else if (raw.length < 7) println('  [!] Invalid phone number.');
+            else {
+              contacts.push({ name: draft.name, age: draft.age, email: draft.email, phone: raw });
+              println('  [OK] Contact added: ' + draft.name);
+            }
+            showMenu();
+          } else if (step === 'c_rm') {
+            var idx = parseInt(raw, 10) - 1;
+            if (isNaN(idx) || idx < 0 || idx >= contacts.length) println('  [!] Invalid contact number.');
+            else {
+              var rm = contacts.splice(idx, 1)[0];
+              println('  [OK] Removed: ' + rm.name);
+            }
+            showMenu();
+          }
+        },
+        onEof: function () {
+          endSession('\n  [i] Input ended. Closing the Contact Management System.');
+        },
+      };
+    }
+
+    function startQuiz() {
+      var questions = cfg.questions || [];
+      var answers = [];
+      var step = 'name';
+      var qIdx = 0;
+      var studentName = '';
+      var studentId = '';
+
+      println('\nQuiz Application\n');
+      println('--- student details -------------------------------------');
+      setPrompt('  [>] Enter your name:');
+
+      function showQuestion() {
+        var q = questions[qIdx];
+        println('  [' + (qIdx + 1) + '] ' + q.text);
+        q.choices.forEach(function (ch) {
+          println('      ' + ch.letter + '. ' + ch.label);
+        });
+        setPrompt('  [>] Answer:');
+      }
+
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+          if (step === 'name') {
+            studentName = raw || 'Student';
+            setPrompt('  [>] Enter your student ID:');
+            step = 'id';
+          } else if (step === 'id') {
+            studentId = raw || 'N/A';
+            println('\n--- take quiz -------------------------------------------');
+            println('  [i] Read each question carefully. Input only the letter of your choice.\n');
+            step = 'quiz';
+            showQuestion();
+          } else if (step === 'quiz') {
+            answers.push(raw);
+            println('');
+            qIdx += 1;
+            if (qIdx < questions.length) {
+              showQuestion();
+            } else {
+              var score = 0;
+              println('--- answers ---------------------------------------------');
+              questions.forEach(function (q, i) {
+                var a = (answers[i] || '').toUpperCase();
+                if (!a) {
+                  println('  [!] ' + (i + 1) + '. No answer given.');
+                } else if (['A', 'B', 'C', 'D'].indexOf(a) === -1) {
+                  println('  [!] ' + (i + 1) + '. "' + answers[i] + '" is not a choice.');
+                } else if (a === q.correct) {
+                  score += 1;
+                  println('  [OK] ' + (i + 1) + '. Correct');
+                } else {
+                  println('  [!] ' + (i + 1) + '. Wrong. The answer is ' + q.correct + '.');
+                }
+              });
+              println('');
+              println('  Student: ' + studentName + ' (' + studentId + ')');
+              println('  Score: ' + score + ' / ' + questions.length);
+              endSession('');
+            }
+          }
+        },
+        onEof: function () {
+          endSession('\n  [i] Input ended. Closing the Quiz Application.');
+        },
+      };
+    }
+
+    /* ---------------- PYTHON LAB 7 RUNNERS ---------------- */
+    function printActivity1() {
+      var parent = randInt(4100, 9500);
+      println('============================================================');
+      println('Activity 1: Process Creation and Termination');
+      println('============================================================');
+      println('Parent PID = ' + parent);
+      for (var i = 1; i <= 3; i++) println('Child ' + i + ' started. PID = ' + (parent + randInt(40, 400) * i));
+      for (var j = 1; j <= 3; j++) println('Child ' + j + ' finished.');
+      println('All child processes terminated.');
+    }
+
+    function printActivity2() {
+      println('');
+      println('============================================================');
+      println('Activity 2: Simulating a Race Condition (Critical Region Problem)');
+      println('============================================================');
+      for (var i = 1; i <= 3; i++) {
+        var lost = i === 1 ? 0 : randInt(12000, 38000);
+        println('Test: ' + i);
+        println('Expected Value: 200000');
+        println('Final balance: ' + (200000 - lost));
+        println('');
+      }
+    }
+
+    function printActivity3() {
+      println('');
+      println('============================================================');
+      println('Activity 3: Implementing a Test-and-Set (TS) Lock');
+      println('============================================================');
+      for (var i = 1; i <= 3; i++) {
+        println('Test: ' + i);
+        println('Expected Value: 200000');
+        println('Final balance: 200000  (busy-wait spins: ' + randInt(160000, 240000).toLocaleString() + ')');
+        println('');
+      }
+    }
+
+    function printActivity4() {
+      println('');
+      println('============================================================');
+      println('Activity 4: Mutual Exclusion using Semaphores (P and V Operations)');
+      println('============================================================');
+      for (var i = 1; i <= 3; i++) {
+        println('Test: ' + i);
+        println('Expected Value: 200000');
+        println('Final balance: 200000  (busy-wait spins: 0)');
+        println('');
+      }
+    }
+
+    function printActivity5() {
+      println('');
+      println('============================================================');
+      println('Activity 5: Producer-Consumer Simulation (Bonus)');
+      println('============================================================');
+      var sample = [
+        "Produced: item-0 | Buffer: ['item-0']",
+        'Consumed: item-0 | Buffer: []',
+        "Produced: item-1 | Buffer: ['item-1']",
+        "Produced: item-2 | Buffer: ['item-1', 'item-2']",
+        "Consumed: item-1 | Buffer: ['item-2']",
+        "Produced: item-3 | Buffer: ['item-2', 'item-3']",
+        "Consumed: item-2 | Buffer: ['item-3']",
+        'Consumed: item-3 | Buffer: []',
+      ];
+      sample.forEach(println);
+    }
+
+    function printActivity6(quantum) {
+      var procs = cfg.rrProcesses || [['P1', 10], ['P2', 5], ['P3', 8]];
+      var queue = procs.map(function (p) { return [p[0], p[1]]; });
+      var rem = {};
+      var bursts = {};
+      procs.forEach(function (p) { rem[p[0]] = p[1]; bursts[p[0]] = p[1]; });
+      var elapsed = 0;
+      var order = [];
+      var finish = {};
+      while (queue.length > 0) {
+        var cur = queue.shift();
+        var pid = cur[0];
+        var run = Math.min(quantum, rem[pid]);
+        elapsed += run;
+        rem[pid] -= run;
+        order.push("('" + pid + "', " + run + ', ' + elapsed + ')');
+        if (rem[pid] > 0) queue.push([pid, rem[pid]]);
+        else finish[pid] = elapsed;
+      }
+      println('');
+      println('============================================================');
+      println('Activity 6: Simple Round-Robin Scheduler Simulation (q=' + quantum + ')');
+      println('============================================================');
+      println('Execution order (pid, ran_for, time_now):');
+      order.forEach(println);
+      println('');
+      var pairs = Object.keys(finish).map(function (k) { return "'" + k + "': " + finish[k]; });
+      println('Finish times: {' + pairs.join(', ') + '}');
+      var totalWait = 0;
+      Object.keys(finish).forEach(function (k) {
+        var w = finish[k] - bursts[k];
+        totalWait += w;
+        println(k + ' waiting time: ' + w);
+      });
+      var avg = (totalWait / procs.length).toFixed(2).replace(/\.00$/, '.0');
+      println('\nAverage waiting time: ' + avg);
+    }
+
+    function startMainPy() {
+      printActivity1();
+      printActivity2();
+      printActivity3();
+      printActivity4();
+      setPrompt('Do you want to continue to bonus part (5 & 6)? Y or N:');
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+          if (raw.toLowerCase() === 'y') {
+            printActivity5();
+            printActivity6(3);
+            endSession('');
+          } else {
+            endSession('Thanks for using the program! See you again!');
+          }
+        },
+        onEof: function () {
+          endSession('\nThanks for using the program! See you again!');
+        },
+      };
+    }
+
+    function startActivity6() {
+      println('Processes: [("P1", 10), ("P2", 5), ("P3", 8)]');
+      setPrompt('Enter time quantum (1-5, press Enter for default 3):');
+      return {
+        onInput: function (val) {
+          var raw = val.trim();
+          println(promptLabel.textContent + ' ' + raw);
+          var q = raw === '' ? 3 : parseInt(raw, 10);
+          if (isNaN(q) || q < 1 || q > 5) {
+            println('[!] Enter a number from 1 to 5 (or press Enter for 3).');
+            return;
+          }
+          printActivity6(q);
+          endSession('');
+        },
+        onEof: function () {
+          endSession('\n[i] Input ended.');
+        },
+      };
+    }
+
+    function runSelectedProgram() {
+      var meta = getProgramMeta(selectEl.value);
+      if (!meta) return;
+      clearOutput();
+      println('$ ' + meta.command);
+
+      if (meta.id === 'banking') activeSession = startBanking();
+      else if (meta.id === 'cart') activeSession = startCart();
+      else if (meta.id === 'tasks') activeSession = startTasks();
+      else if (meta.id === 'contacts') activeSession = startContacts();
+      else if (meta.id === 'quiz') activeSession = startQuiz();
+      else if (meta.id === 'main') activeSession = startMainPy();
+      else if (meta.id === 'activity1') { printActivity1(); endSession(''); return; }
+      else if (meta.id === 'activity2') { printActivity2(); endSession(''); return; }
+      else if (meta.id === 'activity3') { printActivity3(); endSession(''); return; }
+      else if (meta.id === 'activity4') { printActivity4(); endSession(''); return; }
+      else if (meta.id === 'activity5') { printActivity5(); endSession(''); return; }
+      else if (meta.id === 'activity6') activeSession = startActivity6();
+
+      if (activeSession) setRunningState(true);
+    }
+
+    selectEl?.addEventListener('change', function () {
+      activeSession = null;
+      setRunningState(false);
+      updateMetaUI();
+      clearOutput();
+      var meta = getProgramMeta(selectEl.value);
+      println('Ready: $ ' + meta.command + '\nClick "Run" to execute.');
+    });
+
+    runBtn?.addEventListener('click', runSelectedProgram);
+
+    stopBtn?.addEventListener('click', function () {
+      if (activeSession && activeSession.onEof) activeSession.onEof();
+    });
+
+    clearBtn?.addEventListener('click', function () {
+      clearOutput();
+    });
+
+    inputForm?.addEventListener('submit', function (evt) {
+      evt.preventDefault();
+      if (!activeSession || !inputEl) return;
+      var value = inputEl.value;
+      inputEl.value = '';
+      activeSession.onInput(value);
+    });
+
+    updateMetaUI();
+  })();
+</script>
+
+<style>
+  .playground-section {
+    margin-top: 44px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .playground-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .playground-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .playground-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    min-height: 36px;
+  }
+
+  .source-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .terminal-shell {
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--code-bg);
+    overflow: hidden;
+  }
+
+  .terminal-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toolbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .file-select {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .toolbar-summary {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .term-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .term-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .terminal-status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 14px;
+    background: var(--surface-elevated);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .term-dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .term-dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+  }
+
+  .term-cmd {
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .term-state {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10.5px;
+  }
+
+  .term-state.is-running {
+    color: var(--status);
+  }
+
+  .terminal-screen {
+    min-height: 290px;
+    max-height: 430px;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .terminal-output {
+    margin: 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .terminal-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .term-prompt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .term-input {
+    flex: 1;
+    min-width: 80px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+  }
+
+  .term-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-color: var(--accent);
+  }
+
+  .enter-btn {
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .enter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>

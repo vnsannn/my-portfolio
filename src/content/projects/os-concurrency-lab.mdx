@@ -29,6 +29,32 @@ This laboratory suite explores core operating system concepts using only Python'
 5. **Producer-Consumer Simulation (Bonus)**: Coordinating bounded buffer writes and reads.
 6. **Round-Robin Scheduler**: Time-quantum execution trace calculating per-process finish times and average waiting time.
 
+## Synchronization Comparison
+
+Comparing the three critical-region activities side by side (expected balance: `200000`):
+
+| File | Approach | Typical Result | CPU Waiting | Trade-off |
+| --- | --- | --- | --- | --- |
+| `activity2.py` | Without synchronization | Inconsistent (lost updates under contention) | None | Fast, but unsafe because reads/writes interleave |
+| `activity3.py` | Test-and-Set (`TS`) lock | `200000` (exact) | Busy-wait spin loop | Correct, but burns CPU cycles polling the lock |
+| `activity4.py` | Semaphore (`P` / `V`) | `200000` (exact) | Blocks cleanly | Correct and CPU-efficient under contention |
+
+Captured static outputs:
+
+```text
+# activity2.py (without synchronization - light local run)
+Expected Value: 200000
+Final balance: 200000   # can drop under contention (latent race condition)
+
+# activity3.py (with Test-and-Set spin lock)
+Expected Value: 200000
+Final balance: 200000   # mutual exclusion enforced via busy waiting
+
+# activity4.py (with Semaphore P and V)
+Expected Value: 200000
+Final balance: 200000   # mutual exclusion enforced via blocking wait
+```
+
 ## Verification
 
 Compiled all seven source modules with `python -m py_compile` and ran the full interactive suite (including bonus activities 5 and 6) end-to-end with exit code `0`.

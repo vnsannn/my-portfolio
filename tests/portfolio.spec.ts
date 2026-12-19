@@ -41,12 +41,15 @@ test.describe('Portfolio UI and navigation flows', () => {
     // Live Bulacan clock check
     await expect(page.locator('#bulacan-clock')).toContainText('PHT');
 
-    // Full-screen section height check
+    // Full-screen section height check (including Contact)
     const projBox = await page.locator('section.surface-projects').boundingBox();
+    const contactBox = await page.locator('section.surface-contact').boundingBox();
     const vp = page.viewportSize();
     expect(projBox).not.toBeNull();
+    expect(contactBox).not.toBeNull();
     expect(vp).not.toBeNull();
     expect(projBox!.height).toBeGreaterThanOrEqual(vp!.height - 75);
+    expect(contactBox!.height).toBeGreaterThanOrEqual(vp!.height - 75);
   });
 
   test('toggles dark and light theme and persists across reload', async ({ page }) => {
@@ -75,9 +78,14 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(visibleCards).toHaveCount(2);
   });
 
-  test('keeps homepage cards clean and supports keyboard shortcuts safely', async ({ page }) => {
-    await page.goto('/#projects');
+  test('keeps homepage cards clean and supports arrow/theme shortcuts safely', async ({ page }) => {
+    await page.goto('/');
     await expect(page.locator('.project-card .terminal-preview')).toHaveCount(0);
+
+    // ArrowRight moves from hero to #projects
+    await page.keyboard.press('ArrowRight');
+    await page.waitForTimeout(300);
+    await expect(page).toHaveURL(/#projects$/);
 
     // Pressing 't' toggles theme outside inputs
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -91,59 +99,53 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
-  test('runs Java mini-system interactive file-selector workbench', async ({ page }) => {
+  test('runs Java mini-system CLI terminal with file dropdown', async ({ page }) => {
     await page.goto('/projects/oop-mini-systems');
     await expect(page.locator('.toc-list')).toContainText('Try It Yourself');
+    await expect(page.locator('#term-source-link')).toHaveAttribute(
+      'href',
+      'https://github.com/vnsannn/mini-system/blob/main/BankingSystem.java',
+    );
 
-    // BankingSystem.java
-    await page.fill('#bank-name', 'Vien');
-    await page.fill('#bank-number', '1001');
-    await page.fill('#bank-pin', '1234');
-    await page.fill('#bank-opening', '500');
-    await page.click('#bank-open-btn');
-    await expect(page.locator('#bank-log')).toContainText('Account opened for Vien');
+    await page.click('#term-run-btn');
+    for (const entry of ['1', 'Vien', '1001', '1234', '500']) {
+      await page.fill('#term-input', entry);
+      await page.press('#term-input', 'Enter');
+    }
+    await expect(page.locator('#term-output')).toContainText('Account opened for Vien');
 
-    await page.fill('#bank-amount', '250');
-    await page.click('#bank-deposit-btn');
-    await expect(page.locator('#bank-balance-pill')).toContainText('750.00');
-
-    await page.fill('#bank-amount', '9999');
-    await page.click('#bank-withdraw-btn');
-    await expect(page.locator('#bank-log')).toContainText('Insufficient balance');
-
-    // ShoppingCartSystem.java
-    await page.getByRole('tab', { name: 'ShoppingCartSystem.java' }).click();
-    await page.locator('.catalog-row').filter({ hasText: 'Ballpen' }).getByRole('button', { name: '+ Add' }).click();
-    await expect(page.locator('#cart-subtotal')).toContainText('PHP 12.50');
-
-    // QuizApplication.java
-    await page.getByRole('tab', { name: 'QuizApplication.java' }).click();
-    await page.locator('input[name="q-1"][value="A"]').check();
-    await page.getByRole('button', { name: 'Submit Answers' }).click();
-    await expect(page.locator('#quiz-result')).toContainText('Score: 1 / 5');
+    // Switch dropdown to QuizApplication.java and answer all 5 correctly
+    await page.selectOption('#term-file-select', 'quiz');
+    await expect(page.locator('#term-source-link')).toHaveAttribute(
+      'href',
+      'https://github.com/vnsannn/mini-system/blob/main/QuizApplication.java',
+    );
+    await page.click('#term-run-btn');
+    for (const entry of ['Vien', '2025-001', 'A', 'B', 'C', 'D', 'C']) {
+      await page.fill('#term-input', entry);
+      await page.press('#term-input', 'Enter');
+    }
+    await expect(page.locator('#term-output')).toContainText('Score: 5 / 5');
   });
 
-  test('runs Python lab7 file-selector workbench and lock comparison', async ({ page }) => {
+  test('renders static sync comparison and runs Python lab7 terminal', async ({ page }) => {
     await page.goto('/projects/os-concurrency-lab');
-    await expect(page.locator('#rr-metrics')).toContainText('12.0');
+    await expect(page.locator('.prose-content')).toContainText('Synchronization Comparison');
+    await expect(page.locator('.prose-content table')).toBeVisible();
 
-    await page.selectOption('#rr-quantum', '5');
-    await expect(page.locator('#rr-metrics')).toContainText('Quantum: q = 5');
-    await expect(page.locator('#rr-metrics')).toContainText('Average waiting time: 10.0');
-    await expect(page.locator('#rr-log')).toContainText("('P1', 5, 5)");
+    // Run main.py with bonus prompt = y
+    await page.click('#term-run-btn');
+    await expect(page.locator('#term-output')).toContainText('Activity 4');
+    await page.fill('#term-input', 'y');
+    await page.press('#term-input', 'Enter');
+    await expect(page.locator('#term-output')).toContainText('Average waiting time: 12.0');
 
-    // Compare Locks tab
-    await page.getByRole('tab', { name: 'Compare Locks' }).click();
-    await page.getByRole('button', { name: 'Run Comparison' }).click();
-    await expect(page.locator('#cmp-body tr')).toHaveCount(3);
-    await expect(page.locator('#cmp-body')).toContainText('activity2.py');
-    await expect(page.locator('#cmp-body')).toContainText('activity3.py');
-    await expect(page.locator('#cmp-body')).toContainText('activity4.py');
-
-    // activity5.py Producer-Consumer buffer
-    await page.getByRole('tab', { name: 'activity5.py' }).click();
-    await page.getByRole('button', { name: 'Produce' }).click();
-    await expect(page.locator('#buffer-slots')).toContainText('item-0');
+    // Switch dropdown to activity6.py and pass custom quantum 5
+    await page.selectOption('#term-file-select', 'activity6');
+    await page.click('#term-run-btn');
+    await page.fill('#term-input', '5');
+    await page.press('#term-input', 'Enter');
+    await expect(page.locator('#term-output')).toContainText('Average waiting time: 10.0');
   });
 
   test('updates header scroll progress bar on scroll', async ({ page }) => {

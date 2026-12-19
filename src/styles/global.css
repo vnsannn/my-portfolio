@@ -152,11 +152,6 @@ code, pre, .font-mono {
   padding: 64px 0;
 }
 
-.section-screen-contact {
-  min-height: calc(100vh - var(--header-height) - var(--footer-height));
-  min-height: calc(100svh - var(--header-height) - var(--footer-height));
-}
-
 /* Paper-and-Ink Subtle Analog Grain */
 .paper-grain {
   position: fixed;

@@ -7,11 +7,15 @@ import { siteProfile } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
 const {
   title = `${siteProfile.shortName} (${siteProfile.handle}) - Portfolio`,
   description = `${siteProfile.fullName} - ${siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. ${siteProfile.goalStatement}`,
+  prevUrl,
+  nextUrl,
 } = Astro.props;
 ---
 
@@ -47,7 +51,7 @@ const {
       })();
     </script>
   </head>
-  <body id="top">
+  <body id="top" data-prev-url={prevUrl} data-next-url={nextUrl}>
     <div class="paper-grain" aria-hidden="true"></div>
     <div class="pointer-glow" aria-hidden="true"></div>
     <Header />
@@ -199,13 +203,20 @@ const {
           }
         }
 
-        /* 5. Keyboard Shortcuts: 1-4 jump sections, T toggles theme */
-        var keyMap = {
-          '1': 'projects',
-          '2': 'journey',
-          '3': 'writing',
-          '4': 'contact',
-        };
+        /* 5. Keyboard Shortcuts: ArrowLeft/ArrowRight prev/next, T toggles theme */
+        var homeSectionOrder = ['top', 'projects', 'journey', 'writing', 'contact'];
+
+        function currentHomeSectionIndex() {
+          var anchorY = window.scrollY + window.innerHeight * 0.35;
+          var activeIdx = 0;
+          homeSectionOrder.forEach(function (id, idx) {
+            var el = document.getElementById(id);
+            if (el && el.offsetTop <= anchorY) {
+              activeIdx = idx;
+            }
+          });
+          return activeIdx;
+        }
 
         document.addEventListener('keydown', function (evt) {
           if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
@@ -222,23 +233,36 @@ const {
             }
           }
 
-          var key = evt.key.toLowerCase();
-          if (key === 't') {
+          var key = evt.key;
+          if (key === 't' || key === 'T') {
             var toggle = document.getElementById('theme-toggle');
             if (toggle) toggle.click();
             return;
           }
 
-          var sectionId = keyMap[key];
-          if (sectionId) {
-            var el = document.getElementById(sectionId);
-            if (el) {
-              el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-              if (history && history.replaceState) {
-                history.replaceState(null, '', '#' + sectionId);
+          if (key === 'ArrowLeft' || key === 'ArrowRight') {
+            var dir = key === 'ArrowRight' ? 1 : -1;
+            var prevUrl = document.body.getAttribute('data-prev-url');
+            var nextUrl = document.body.getAttribute('data-next-url');
+
+            if (prevUrl || nextUrl) {
+              var dest = dir > 0 ? nextUrl : prevUrl;
+              if (dest) window.location.href = dest;
+              return;
+            }
+
+            if (document.getElementById('projects')) {
+              evt.preventDefault();
+              var idx = currentHomeSectionIndex();
+              var nextIdx = Math.max(0, Math.min(homeSectionOrder.length - 1, idx + dir));
+              var nextId = homeSectionOrder[nextIdx];
+              var el = document.getElementById(nextId);
+              if (el) {
+                el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+                if (history && history.replaceState) {
+                  history.replaceState(null, '', nextId === 'top' ? '#top' : '#' + nextId);
+                }
               }
-            } else {
-              window.location.href = '/#' + sectionId;
             }
           }
         });

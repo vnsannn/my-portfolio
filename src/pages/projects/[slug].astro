@@ -1,24 +1,30 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import JavaSuitePlayground from '../../components/JavaSuitePlayground.astro';
-import ConcurrencyPlayground from '../../components/ConcurrencyPlayground.astro';
+import TerminalPlayground from '../../components/TerminalPlayground.astro';
 import { getPublishedProjects, type ProjectEntry } from '../../lib/content';
 import { siteProfile } from '../../data/site';
 
 export async function getStaticPaths() {
   const projects = await getPublishedProjects();
-  return projects.map((project) => ({
+  return projects.map((project, index) => ({
     params: { slug: project.id },
-    props: { project },
+    props: {
+      project,
+      prevUrl: index > 0 ? `/projects/${projects[index - 1].id}` : undefined,
+      nextUrl:
+        index < projects.length - 1 ? `/projects/${projects[index + 1].id}` : undefined,
+    },
   }));
 }
 
 interface Props {
   project: ProjectEntry;
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
-const { project } = Astro.props;
+const { project, prevUrl, nextUrl } = Astro.props;
 const { Content, headings } = await render(project);
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 if (project.data.playground) {
@@ -29,6 +35,8 @@ if (project.data.playground) {
 <BaseLayout
   title={`${project.data.title} - ${siteProfile.shortName}`}
   description={project.data.summary}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
 >
   <article class="detail-page">
     <div class="site-container">
@@ -66,8 +74,9 @@ if (project.data.playground) {
             <Content />
           </div>
 
-          {project.data.playground === 'java-suite' && <JavaSuitePlayground />}
-          {project.data.playground === 'python-lab7' && <ConcurrencyPlayground />}
+          {project.data.playground && (
+            <TerminalPlayground suite={project.data.playground} />
+          )}
         </div>
 
         <aside class="case-sidebar" aria-label="Project details and table of contents">

@@ -11,23 +11,31 @@ import { siteProfile } from '../../data/site';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      prevUrl: index > 0 ? `/blog/${posts[index - 1].id}` : undefined,
+      nextUrl: index < posts.length - 1 ? `/blog/${posts[index + 1].id}` : undefined,
+    },
   }));
 }
 
 interface Props {
   post: BlogEntry;
+  prevUrl?: string;
+  nextUrl?: string;
 }
 
-const { post } = Astro.props;
+const { post, prevUrl, nextUrl } = Astro.props;
 const { Content } = await render(post);
 ---
 
 <BaseLayout
   title={`${post.data.title} - ${siteProfile.shortName}`}
   description={post.data.excerpt}
+  prevUrl={prevUrl}
+  nextUrl={nextUrl}
 >
   <article class="post-page">
     <div class="reading-container">
