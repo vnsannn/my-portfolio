@@ -7,3 +7,6 @@ dist/
 .tmp/
 .antigravityignore
 .vercel/
+BACKEND_INVARIANTS.md
+playwright.config.ts
+tests/
