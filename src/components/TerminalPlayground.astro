@@ -974,6 +974,8 @@ const payloadJson = JSON.stringify({
   }
 
   .terminal-shell {
+    min-width: 0;
+    max-width: 100%;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
     background: var(--code-bg);
@@ -981,6 +983,7 @@ const payloadJson = JSON.stringify({
   }
 
   .terminal-toolbar {
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -997,9 +1000,11 @@ const payloadJson = JSON.stringify({
     align-items: center;
     gap: 10px;
     min-width: 0;
+    max-width: 100%;
   }
 
   .file-select {
+    max-width: 100%;
     min-height: 36px;
     padding: 0 12px;
     border-radius: 6px;
@@ -1108,6 +1113,7 @@ const payloadJson = JSON.stringify({
   .terminal-input-row {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     padding: 10px 14px;
@@ -1123,8 +1129,8 @@ const payloadJson = JSON.stringify({
   }
 
   .term-input {
-    flex: 1;
-    min-width: 80px;
+    flex: 1 1 140px;
+    min-width: 0;
     padding: 6px 8px;
     border: 1px solid var(--border-strong);
     border-radius: 5px;
@@ -1155,5 +1161,18 @@ const payloadJson = JSON.stringify({
   .enter-btn:hover {
     border-color: var(--accent);
     color: var(--accent);
+  }
+
+  @media (max-width: 520px) {
+    .term-prompt {
+      flex-basis: 100%;
+      white-space: normal;
+      font-size: 11.5px;
+    }
+
+    .terminal-input-row {
+      padding: 10px 12px;
+      gap: 6px;
+    }
   }
 </style>

@@ -234,4 +234,43 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('#form-success')).toBeVisible();
     await expect(page.locator('#form-success-detail')).toContainText('Vien Reviewer');
   });
+
+  test('has no mobile terminal overflow at 375px and resets scrollspy at top', async ({
+    page,
+    request,
+  }) => {
+    const faviconRes = await request.get('/favicon.svg');
+    expect(faviconRes.status()).toBe(200);
+
+    // Scrollspy clears active link when scrolled back to hero top
+    await page.goto('/');
+    await page.locator('#projects').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(200);
+    await expect(page.locator('.nav-links a[data-nav-section="projects"]')).toHaveClass(
+      /is-active/,
+    );
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(200);
+    await expect(page.locator('.nav-links a[data-nav-section="projects"]')).not.toHaveClass(
+      /is-active/,
+    );
+
+    // Mobile 375x812 terminal running state must not overflow horizontally
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/projects/oop-mini-systems');
+    await page.click('#term-run-btn');
+    await expect(page.locator('#term-input-form')).toBeVisible();
+
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.innerWidth);
+
+    const enterBtnBox = await page
+      .locator('#term-input-form button[type="submit"]')
+      .boundingBox();
+    expect(enterBtnBox).not.toBeNull();
+    expect(enterBtnBox!.x + enterBtnBox!.width).toBeLessThanOrEqual(375);
+  });
 });

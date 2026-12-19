@@ -281,21 +281,41 @@ import { siteProfile } from '../data/site';
   .contact-form {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
+  }
+
+  @keyframes formShake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
   }
 
   .error-summary {
-    padding: 14px 16px;
-    border-radius: 8px;
+    padding: 10px 14px;
+    border-radius: 6px;
     border: 1px solid var(--danger);
     background: var(--danger-bg);
     color: var(--text);
-    font-size: 13px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .error-summary.is-shaking {
+    animation: formShake 0.34s ease;
   }
 
   .error-summary strong {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     color: var(--danger);
   }
 
@@ -362,14 +382,18 @@ import { siteProfile } from '../data/site';
   }
 
   .field textarea {
-    min-height: 132px;
+    min-height: 112px;
     resize: vertical;
   }
 
   .field-error {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--danger);
-    min-height: 16px;
+    min-height: 0;
+  }
+
+  .field-error:empty {
+    display: none;
   }
 
   .form-footer {
@@ -398,6 +422,24 @@ import { siteProfile } from '../data/site';
     .contact-grid {
       grid-template-columns: 1fr;
       gap: 36px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .email-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .copy-btn {
+      align-self: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .error-summary.is-shaking {
+      animation: none;
     }
   }
 </style>
@@ -472,6 +514,9 @@ import { siteProfile } from '../data/site';
         errorList.appendChild(li);
       });
       errorSummary.hidden = false;
+      errorSummary.classList.remove('is-shaking');
+      void errorSummary.offsetWidth;
+      errorSummary.classList.add('is-shaking');
       errorSummary.focus();
     }
 

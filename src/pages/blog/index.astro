@@ -58,7 +58,23 @@ const posts = await getPublishedPosts();
                 ))}
               </ul>
             </div>
-            <a class="post-action" href={`/blog/${post.id}`}>Read Note</a>
+            <a class="post-action" href={`/blog/${post.id}`}>
+              <span>Read Note</span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
           </article>
         ))}
       </div>
@@ -153,13 +169,14 @@ const posts = await getPublishedPosts();
   .post-action {
     min-height: 44px;
     padding: 0 14px;
-    border-radius: 8px;
+    border-radius: 6px;
     border: 1px solid var(--border-strong);
     color: var(--text);
     font-size: 13px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
+    gap: 6px;
     white-space: nowrap;
   }
 

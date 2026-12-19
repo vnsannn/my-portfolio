@@ -24,6 +24,7 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -125,6 +126,15 @@ const {
           sections.forEach(function (section) {
             navObserver.observe(section);
           });
+          var firstSection = document.getElementById('projects');
+          function clearActiveAtTop() {
+            if (!firstSection) return;
+            if (window.scrollY < firstSection.offsetTop - window.innerHeight * 0.4) {
+              setActiveNav('');
+            }
+          }
+          window.addEventListener('scroll', clearActiveAtTop, { passive: true });
+          clearActiveAtTop();
         }
 
         /* 3. Fine-Pointer Ambient Glow & Card Sheen */

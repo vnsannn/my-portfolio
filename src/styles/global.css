@@ -309,6 +309,8 @@ code, pre, .font-mono {
 }
 
 .section-watermark.watermark-left {
+  top: auto;
+  bottom: 16px;
   right: auto;
   left: max(20px, calc((100% - 1120px) / 2 + 12px));
 }
