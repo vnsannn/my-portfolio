@@ -1,0 +1,275 @@
+---
+import type { ProjectEntry } from '../lib/content';
+
+interface Props {
+  projects: ProjectEntry[];
+}
+
+const { projects } = Astro.props;
+const categories = ['All', 'Java OOP', 'Systems', 'Web'] as const;
+---
+
+<section id="projects" class="section-block" aria-labelledby="projects-title">
+  <div class="site-container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">01 / Selected Work</div>
+        <h2 class="section-title" id="projects-title">Featured Projects</h2>
+        <p class="section-subtitle">
+          School labs, OOP systems, and hands-on web fundamentals. Open any project to read the full technical write-up.
+        </p>
+      </div>
+
+      <div class="filter-group" role="group" aria-label="Filter projects by category">
+        {categories.map((category, index) => (
+          <button
+            type="button"
+            class="filter-pill"
+            data-filter={category}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="projects-grid">
+      {projects.map((project) => (
+        <article class="project-card" data-category={project.data.category}>
+          <div class="project-top">
+            <span class="project-category">{project.data.category}</span>
+            <span class="project-year">{project.data.year}</span>
+          </div>
+          <h3>{project.data.title}</h3>
+          <p class="project-desc">{project.data.summary}</p>
+          <div class="project-metric">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+            <span>{project.data.metric}</span>
+          </div>
+          <ul class="tag-list" aria-label="Technologies used">
+            {project.data.stack.map((item) => (
+              <li class="tag-pill">{item}</li>
+            ))}
+          </ul>
+          <a class="card-action" href={`/projects/${project.id}`}>
+            <span>Read Case Study</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .filter-pill[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .project-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+
+  .project-card[hidden] {
+    display: none;
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .project-category {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+
+  .project-year {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .project-card h3 {
+    font-size: 1.25rem;
+    margin-bottom: 10px;
+  }
+
+  .project-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    flex-grow: 1;
+  }
+
+  .project-metric {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .project-metric svg {
+    color: var(--status);
+    flex-shrink: 0;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+  }
+
+  .card-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .card-action:hover {
+    background: var(--surface-elevated);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var filterPills = document.querySelectorAll('.filter-pill');
+    var projectCards = document.querySelectorAll('.project-card');
+    filterPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        var filter = pill.getAttribute('data-filter');
+        filterPills.forEach(function (p) {
+          p.setAttribute('aria-pressed', String(p === pill));
+        });
+        projectCards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          card.hidden = filter !== 'All' && cat !== filter;
+        });
+      });
+    });
+  })();
+</script>

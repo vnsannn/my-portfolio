@@ -1,0 +1,39 @@
+---
+title: OOP Mini Systems (Java)
+category: Java OOP
+year: "2025"
+summary: Five encapsulated Java console applications practicing modular class design, defensive input validation, and clean EOF handling.
+metric: 5 standalone systems compiled & smoke-tested
+stack:
+  - Java
+  - OOP
+  - CLI
+  - Input Validation
+repoUrl: https://github.com/vnsannn/mini-system
+featured: true
+order: 1
+draft: false
+---
+
+## Overview
+
+Built as part of my BSIT programming coursework, **OOP Mini Systems** is a suite of five console applications written in Java:
+
+- **BankingSystem**: Account registration, PIN validation, opening deposits, login flow, and capacity checks.
+- **ShoppingCartSystem**: Product catalog browsing, quantity checks, cart merging, and peso subtotal formatting.
+- **TaskManagementSystem**: Board state tracking, adding tasks, marking tasks complete, and removal flows.
+- **ContactManagementSystem**: Adding, viewing, and removing contacts with defensive validation.
+- **QuizApplication**: Student details capture, question progression, and clean session teardown.
+
+## Design Goals
+
+Instead of cramming everything into `main()`, each system separates user interaction loops from domain entities (`Bank`, `Store`, `Cart`, `User`) with explicit encapsulation and bounded retry attempts (`INPUT_ATTEMPTS`).
+
+## Key Trade-offs & Notes
+
+- Each console app handles EOF (closed stdin) gracefully so piped tests and interrupted terminal runs exit cleanly with status code `0` instead of throwing `NoSuchElementException`.
+- Both `ContactManagementSystem.java` and `TaskManagementSystem.java` declare a package-private `User` class in the default package, so each system is compiled into its own output directory (or run directly with `java FileName.java`).
+
+## Next Steps
+
+I plan to wrap each system in a dedicated package name and add automated JUnit tests for deposit limits, cart merges, and task status transitions.

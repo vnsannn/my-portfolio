@@ -1,0 +1,45 @@
+---
+title: "Semantic HTML Beyond Renamed Divs (and Flexbox Sticky Footers)"
+publishedAt: 2026-11-28
+excerpt: Why semantic tags carry zero default layout styling, when to escape angle brackets, and how three lines of Flexbox keep footers pinned cleanly to the bottom.
+tags:
+  - html
+  - css
+  - accessibility
+draft: false
+---
+
+One thing that clicked early in my web study notes is that **semantic tags are basically divs with better names**. They give screen readers and search engines real structure, while leaving layout entirely up to CSS.
+
+## Common Semantic Landmarks
+
+| Tag | Purpose |
+| --- | --- |
+| `<header>` | Top banner, usually holding brand identity or title. |
+| `<nav>` | Primary navigation links. |
+| `<section>` | Thematic grouping of related content. |
+| `<article>` | Self-contained item such as a blog post or project card. |
+| `<aside>` | Supporting side content. |
+| `<footer>` | Bottom colophon, author info, or links. |
+
+## Escaping Angle Brackets in HTML Copy
+
+When writing notes about HTML tags, literal `<` and `>` characters are parsed as markup. Use HTML entities (`&lt;`, `&gt;`, `&amp;`) whenever displaying tags as text.
+
+## Sticky Footers Without `position: fixed`
+
+A common beginner mistake is forcing the footer to the bottom with `position: fixed`, which overlaps content on short viewports. Flexbox solves it cleanly:
+
+```css
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+```
+
+When content is short, `<main>` expands to fill the remaining height and pushes `<footer>` naturally to the bottom. When content grows, the page scrolls normally. That exact pattern powers this portfolio.

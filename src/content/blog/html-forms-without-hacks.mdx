@@ -1,0 +1,52 @@
+---
+title: "HTML Forms Without Browser Hacks: Labels, novalidate, and Responsive Textareas"
+publishedAt: 2026-12-10
+excerpt: Practical form lessons from my web fundamentals study notes, including label pairing, FormData keys, custom JS validation, and preventing textarea overflow.
+tags:
+  - html
+  - css
+  - forms
+draft: false
+---
+
+While practicing HTML forms from scratch, I kept notes on the small details that separate a sloppy form from a reliable one.
+
+## 1. Control the Form Element Explicitly
+
+```html
+<form id="userInput" autocomplete="off" novalidate>
+```
+
+- `action`: Where data submits (optional when JavaScript handles the request).
+- `autocomplete="off"`: Handy in sandbox drills when you do not want browser autofill popping up.
+- `novalidate`: Turns off the browser's default tooltip validation so you can render consistent, accessible inline errors in JavaScript.
+
+## 2. Four Essentials for Every Input
+
+Every input should include:
+
+1. A `<label>` with a `for` attribute matching the input's `id`.
+2. An explicit `type` attribute (`email`, `tel`, `number`, `password`, etc.) so mobile devices show the right keyboard.
+3. Both `id` (for JS/CSS) and `name` (the key `FormData` reads on submit).
+4. A concise `placeholder` as a visual hint (never as a replacement for the label).
+
+```html
+<label for="email">Email:</label>
+<input type="email" id="email" name="email" placeholder="you@example.com" />
+```
+
+## 3. Keeping Textareas From Breaking Your Layout
+
+Allowing horizontal dragging on a `<textarea>` easily blows out narrow containers. Restrict resizing to vertical only and include padding inside the width calculation:
+
+```css
+#textarea {
+  resize: vertical;
+  min-height: 16vh;
+  max-height: 100%;
+  box-sizing: border-box;
+  width: 100%;
+}
+```
+
+> **Lesson learned:** Mixing `%` and `vh` heights without testing can trap scrolling inside a wrapper. Use `overflow-y: auto` on tall form containers so scrollbars only appear when content actually overflows.

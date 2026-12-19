@@ -1,0 +1,163 @@
+---
+import { siteProfile } from '../data/site';
+---
+
+<section class="hero section-block" aria-labelledby="hero-title">
+  <div class="site-container">
+    <div class="status-pill">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>{siteProfile.statusBadge}</span>
+    </div>
+
+    <h1 id="hero-title">
+      Hi, I am <span class="hero-accent">{siteProfile.shortName}</span>. Building toward full-stack web dev.
+    </h1>
+
+    <p class="hero-lead">
+      {siteProfile.fullName} ({siteProfile.handle}) is a {siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I am strengthening my foundations in Java OOP, Python OS labs, and core web engineering with HTML, CSS, JavaScript, Astro, and Git.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#projects" class="btn-primary">
+        <span>Explore Projects</span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14"></path>
+          <path d="m12 5 7 7-7 7"></path>
+        </svg>
+      </a>
+      <a href="#contact" class="btn-secondary">Contact Me</a>
+    </div>
+
+    <div class="meta-bar" role="region" aria-label="Quick profile metadata">
+      <div class="meta-cell">
+        <div class="meta-label">Focus</div>
+        <div class="meta-value">{siteProfile.focus}</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Location</div>
+        <div class="meta-value">{siteProfile.location} ({siteProfile.timezone})</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Core Stack</div>
+        <div class="meta-value">{siteProfile.coreStackSummary}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding: 84px 0 72px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--status);
+    box-shadow: 0 0 0 4px var(--status-bg);
+  }
+
+  .hero h1 {
+    font-size: clamp(2.35rem, 5.2vw, 3.95rem);
+    font-weight: 700;
+    max-width: 19ch;
+    margin-bottom: 24px;
+  }
+
+  .hero-accent {
+    color: var(--accent);
+  }
+
+  .hero-lead {
+    max-width: 64ch;
+    font-size: clamp(1rem, 1.35vw, 1.125rem);
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 52px;
+  }
+
+  .meta-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .meta-cell {
+    padding: 20px 22px;
+    border-right: 1px solid var(--border);
+  }
+
+  .meta-cell:last-child {
+    border-right: none;
+  }
+
+  .meta-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .meta-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      padding: 56px 0 48px;
+    }
+
+    .meta-bar {
+      grid-template-columns: 1fr;
+    }
+
+    .meta-cell {
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-cell:last-child {
+      border-bottom: none;
+    }
+  }
+</style>

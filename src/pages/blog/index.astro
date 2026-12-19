@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime, formatIsoDate, getPublishedPosts } from '../../lib/content';
+import { siteProfile } from '../../data/site';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title={`Technical Notes - ${siteProfile.shortName}`}
+  description={`Notes and study logs by ${siteProfile.fullName} (${siteProfile.handle}).`}
+>
+  <section class="blog-index">
+    <div class="site-container">
+      <div class="index-header">
+        <div class="section-eyebrow">Notes / MDX Archive</div>
+        <h1 class="section-title">Technical Notes</h1>
+        <p class="section-subtitle">
+          Things I am learning across BSIT coursework, lab exercises, and full-stack web fundamentals.
+        </p>
+      </div>
+
+      <div class="posts-list">
+        {posts.map((post) => (
+          <article class="post-row">
+            <div class="post-meta">
+              <time datetime={formatIsoDate(post.data.publishedAt)}>
+                {formatIsoDate(post.data.publishedAt)}
+              </time>
+              <span>{estimateReadingTime(post.body)}</span>
+            </div>
+            <div class="post-content">
+              <h2>
+                <a href={`/blog/${post.id}`}>{post.data.title}</a>
+              </h2>
+              <p class="post-excerpt">{post.data.excerpt}</p>
+              <ul class="tag-list">
+                {post.data.tags.map((tag) => (
+                  <li class="tag-pill">{tag}</li>
+                ))}
+              </ul>
+            </div>
+            <a class="post-action" href={`/blog/${post.id}`}>Read Note</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog-index {
+    padding: 64px 0 88px;
+  }
+
+  .index-header {
+    margin-bottom: 40px;
+  }
+
+  .posts-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .post-row {
+    padding: 24px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .post-row:last-child {
+    border-bottom: none;
+  }
+
+  .post-row:hover {
+    background: var(--surface-elevated);
+  }
+
+  .post-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .post-content h2 {
+    font-size: 1.2rem;
+    margin-bottom: 6px;
+  }
+
+  .post-content h2 a:hover {
+    color: var(--accent);
+  }
+
+  .post-excerpt {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    max-width: 64ch;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .post-action {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .post-action:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .post-row {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .post-action {
+      justify-self: start;
+    }
+  }
+</style>

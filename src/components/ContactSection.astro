@@ -1,0 +1,547 @@
+---
+import { siteProfile } from '../data/site';
+---
+
+<section id="contact" class="section-block" aria-labelledby="contact-title">
+  <div class="site-container">
+    <div class="section-header">
+      <div class="section-eyebrow">04 / Contact</div>
+      <h2 class="section-title" id="contact-title">Get in Touch</h2>
+      <p class="section-subtitle">
+        Always open to connecting with fellow developers, mentors, or feedback on my learning projects.
+      </p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <h3 class="card-heading">Direct Channels</h3>
+        <p class="card-copy">
+          Reach out directly by email or check out my code and study repos on GitHub.
+        </p>
+
+        <div class="email-row">
+          <span class="email-text" id="email-address">{siteProfile.email}</span>
+          <button type="button" class="copy-btn" id="copy-email-btn">Copy</button>
+        </div>
+        <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+
+        <ul class="social-links" aria-label="Social links">
+          <li>
+            <a href={siteProfile.githubUrl} target="_blank" rel="noreferrer noopener">
+              <span class="social-label">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                  <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                </svg>
+                <span>GitHub</span>
+              </span>
+              <span class="social-handle">{siteProfile.githubHandle}</span>
+            </a>
+          </li>
+          {siteProfile.linkedinUrl && (
+            <li>
+              <a href={siteProfile.linkedinUrl} target="_blank" rel="noreferrer noopener">
+                <span class="social-label">
+                  <span>LinkedIn</span>
+                </span>
+                <span class="social-handle">{siteProfile.linkedinHandle ?? 'Profile'}</span>
+              </a>
+            </li>
+          )}
+          {siteProfile.resumeUrl && (
+            <li>
+              <a href={siteProfile.resumeUrl} target="_blank" rel="noreferrer noopener">
+                <span class="social-label">
+                  <span>Resume</span>
+                </span>
+                <span class="social-handle">PDF</span>
+              </a>
+            </li>
+          )}
+        </ul>
+      </div>
+
+      <div class="contact-card">
+        <form class="contact-form" id="contact-form" novalidate>
+          <div class="error-summary" id="error-summary" role="alert" tabindex="-1" hidden>
+            <strong>Please fix the following errors:</strong>
+            <ul id="error-summary-list"></ul>
+          </div>
+
+          <div class="success-banner" id="form-success" role="status" aria-live="polite" hidden>
+            <strong>Message received</strong>
+            <span id="form-success-detail"></span>
+          </div>
+
+          <div class="hp-field" aria-hidden="true">
+            <label for="contact-website">Leave this field empty</label>
+            <input type="text" id="contact-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+
+          <div class="field">
+            <label for="contact-name">Name</label>
+            <input
+              type="text"
+              id="contact-name"
+              name="name"
+              placeholder="Your name"
+              autocomplete="name"
+              aria-describedby="name-error"
+              required
+            />
+            <span class="field-error" id="name-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="contact-email">Email</label>
+            <input
+              type="email"
+              id="contact-email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              aria-describedby="email-error"
+              required
+            />
+            <span class="field-error" id="email-error" aria-live="polite"></span>
+          </div>
+
+          <div class="field">
+            <label for="contact-message">Message</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              placeholder="Say hi, share feedback, or ask about any project..."
+              aria-describedby="message-error"
+              required
+            ></textarea>
+            <span class="field-error" id="message-error" aria-live="polite"></span>
+          </div>
+
+          <div class="form-footer">
+            <span class="form-hint">Protected by strict validation &amp; rate limiting.</span>
+            <button type="submit" class="btn-primary" id="contact-submit">Send Message</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .contact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .card-heading {
+    font-size: 1.15rem;
+    margin-bottom: 8px;
+  }
+
+  .card-copy {
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .email-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin: 16px 0 12px;
+  }
+
+  .email-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .copy-btn {
+    min-height: 36px;
+    min-width: 72px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .copy-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    min-height: 18px;
+    color: var(--status);
+    margin-bottom: 16px;
+  }
+
+  .social-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .social-links a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .social-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .social-handle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .error-summary {
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--danger);
+    background: var(--danger-bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .error-summary strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--danger);
+  }
+
+  .error-summary ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .error-summary a {
+    text-decoration: underline;
+    color: var(--text);
+  }
+
+  .success-banner {
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--status);
+    background: var(--status-bg);
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .success-banner strong {
+    color: var(--status);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    transition: border-color 0.15s ease;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .field input[aria-invalid='true'],
+  .field textarea[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .field textarea {
+    min-height: 132px;
+    resize: vertical;
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: var(--danger);
+    min-height: 16px;
+  }
+
+  .form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .form-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 960px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var copyBtn = document.getElementById('copy-email-btn');
+    var copyStatus = document.getElementById('copy-status');
+    var emailEl = document.getElementById('email-address');
+
+    if (copyBtn && copyStatus && emailEl) {
+      copyBtn.addEventListener('click', function () {
+        var emailAddress = (emailEl.textContent || '').trim();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard
+            .writeText(emailAddress)
+            .then(function () {
+              copyStatus.textContent = 'Copied ' + emailAddress + ' to clipboard.';
+            })
+            .catch(function () {
+              copyStatus.textContent = 'Copy manually: ' + emailAddress;
+            });
+        } else {
+          copyStatus.textContent = 'Copy manually: ' + emailAddress;
+        }
+      });
+    }
+
+    var form = document.getElementById('contact-form');
+    var errorSummary = document.getElementById('error-summary');
+    var errorList = document.getElementById('error-summary-list');
+    var formSuccess = document.getElementById('form-success');
+    var formSuccessDetail = document.getElementById('form-success-detail');
+    var submitBtn = document.getElementById('contact-submit');
+
+    if (!form || !errorSummary || !errorList || !formSuccess || !formSuccessDetail || !submitBtn) {
+      return;
+    }
+
+    var fields = {
+      name: {
+        input: document.getElementById('contact-name'),
+        error: document.getElementById('name-error'),
+      },
+      email: {
+        input: document.getElementById('contact-email'),
+        error: document.getElementById('email-error'),
+      },
+      message: {
+        input: document.getElementById('contact-message'),
+        error: document.getElementById('message-error'),
+      },
+    };
+
+    function setFieldError(key, msg) {
+      if (fields[key].error) fields[key].error.textContent = msg;
+      if (fields[key].input) fields[key].input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    }
+
+    function showSummary(items) {
+      errorList.replaceChildren();
+      items.forEach(function (err) {
+        var li = document.createElement('li');
+        if (err.id) {
+          var a = document.createElement('a');
+          a.href = '#' + err.id;
+          a.textContent = err.text;
+          li.appendChild(a);
+        } else {
+          li.textContent = err.text;
+        }
+        errorList.appendChild(li);
+      });
+      errorSummary.hidden = false;
+      errorSummary.focus();
+    }
+
+    form.addEventListener('submit', async function (evt) {
+      evt.preventDefault();
+      formSuccess.hidden = true;
+      errorSummary.hidden = true;
+      errorList.replaceChildren();
+
+      var nameVal = (fields.name.input.value || '').trim();
+      var emailVal = (fields.email.input.value || '').trim();
+      var msgVal = (fields.message.input.value || '').trim();
+      var hpInput = document.getElementById('contact-website');
+      var websiteVal = hpInput ? hpInput.value : '';
+
+      var errors = [];
+      if (nameVal.length < 2) {
+        setFieldError('name', 'Enter your name (at least 2 characters).');
+        errors.push({ id: 'contact-name', text: 'Name must be at least 2 characters.' });
+      } else {
+        setFieldError('name', '');
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        setFieldError('email', 'Enter a valid email address.');
+        errors.push({ id: 'contact-email', text: 'Email address is invalid.' });
+      } else {
+        setFieldError('email', '');
+      }
+
+      if (msgVal.length < 10) {
+        setFieldError('message', 'Write a short message (at least 10 characters).');
+        errors.push({ id: 'contact-message', text: 'Message must be at least 10 characters.' });
+      } else {
+        setFieldError('message', '');
+      }
+
+      if (errors.length > 0) {
+        showSummary(errors);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      var originalText = submitBtn.textContent;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        var payload = {
+          name: nameVal,
+          email: emailVal,
+          message: msgVal,
+        };
+        if (websiteVal) {
+          payload.website = websiteVal;
+        }
+
+        var response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        var data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          var serverErrors = [];
+          if (data && data.fieldErrors) {
+            ['name', 'email', 'message'].forEach(function (k) {
+              var list = data.fieldErrors[k];
+              if (Array.isArray(list) && list.length > 0) {
+                setFieldError(k, list[0]);
+                serverErrors.push({ id: 'contact-' + k, text: list[0] });
+              }
+            });
+          }
+          if (serverErrors.length === 0) {
+            serverErrors.push({
+              id: '',
+              text: (data && data.error) || 'Failed to send message. Please try again.',
+            });
+          }
+          showSummary(serverErrors);
+          return;
+        }
+
+        formSuccessDetail.textContent = data.message || 'Your message was sent.';
+        formSuccess.hidden = false;
+        form.reset();
+      } catch (err) {
+        showSummary([{ id: '', text: 'Network error while sending your message. Please email me directly.' }]);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    });
+  })();
+</script>

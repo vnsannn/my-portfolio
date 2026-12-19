@@ -1,0 +1,39 @@
+---
+title: OS Concurrency & Scheduling Lab
+category: Systems
+year: "2026"
+summary: Python standard-library lab simulating process creation, race conditions, Test-and-Set locks, semaphores, producer-consumer, and Round-Robin scheduling.
+metric: 6 OS activities running with built-in modules only
+stack:
+  - Python
+  - multiprocessing
+  - threading
+  - OS Concepts
+repoUrl: https://github.com/vnsannn/python-lab7
+featured: true
+order: 2
+draft: false
+---
+
+## Overview
+
+This laboratory suite explores core operating system concepts using only Python's built-in modules (`multiprocessing`, `threading`, `time`, `random`, `sys`) with zero third-party dependencies.
+
+## Activities Included
+
+1. **Process Creation & Termination**: Parent-child PID hierarchy using `multiprocessing`.
+2. **Race Condition Simulation**: Concurrent access to a shared critical region without locks.
+3. **Test-and-Set (TS) Lock**: Mutual exclusion using busy waiting.
+4. **Semaphores (`P` and `V` Operations)**: Blocking synchronization comparing correctness and efficiency against spin locks.
+5. **Producer-Consumer Simulation (Bonus)**: Coordinating bounded buffer writes and reads.
+6. **Round-Robin Scheduler**: Time-quantum execution trace calculating per-process finish times and average waiting time.
+
+## Verification
+
+Compiled all seven source modules with `python -m py_compile` and ran the full interactive suite (including bonus activities 5 and 6) end-to-end with exit code `0`.
+
+In the sample Round-Robin trace (quantum `3`), `P2` finished at `14`, `P3` at `22`, and `P1` at `23`, yielding an average waiting time of `12.0`.
+
+## Key Takeaway
+
+Synchronization primitives behave differently depending on runtime scheduling. Even when an unsynchronized run happens to produce the expected value (`200000`) on a light load, omitting locks leaves a latent race condition that breaks under contention.

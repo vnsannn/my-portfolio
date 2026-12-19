@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectsSection from '../components/ProjectsSection.astro';
+import JourneySection from '../components/JourneySection.astro';
+import WritingSection from '../components/WritingSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { getPublishedPosts, getPublishedProjects } from '../lib/content';
+
+const projects = await getPublishedProjects();
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout>
+  <Hero />
+  <ProjectsSection projects={projects} />
+  <JourneySection />
+  <WritingSection posts={posts} />
+  <ContactSection />
+</BaseLayout>

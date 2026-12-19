@@ -1,0 +1,192 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPublishedProjects, type ProjectEntry } from '../../lib/content';
+import { siteProfile } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getPublishedProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<BaseLayout
+  title={`${project.data.title} - ${siteProfile.shortName}`}
+  description={project.data.summary}
+>
+  <article class="detail-page">
+    <div class="site-container">
+      <a href="/#projects" class="back-link">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19 12H5"></path>
+          <path d="m12 19-7-7 7-7"></path>
+        </svg>
+        <span>Back to Projects</span>
+      </a>
+
+      <header class="detail-header">
+        <div class="detail-meta">
+          <span class="meta-cat">{project.data.category}</span>
+          <span>&middot;</span>
+          <span>{project.data.year}</span>
+        </div>
+        <h1>{project.data.title}</h1>
+        <p class="detail-lead">{project.data.summary}</p>
+
+        <div class="metric-box">
+          <span>{project.data.metric}</span>
+        </div>
+
+        <ul class="tag-list" aria-label="Technologies used">
+          {project.data.stack.map((tech) => (
+            <li class="tag-pill">{tech}</li>
+          ))}
+        </ul>
+
+        <div class="detail-links">
+          {project.data.repoUrl && (
+            <a
+              href={project.data.repoUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="btn-primary"
+            >
+              <span>View on GitHub</span>
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+          )}
+          {project.data.liveUrl && (
+            <a
+              href={project.data.liveUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              class="btn-secondary"
+            >
+              <span>Live Demo</span>
+            </a>
+          )}
+        </div>
+      </header>
+
+      <div class="prose-content">
+        <Content />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .detail-page {
+    padding: 56px 0 88px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .detail-header {
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .detail-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .meta-cat {
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .detail-header h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .detail-lead {
+    font-size: 1.08rem;
+    color: var(--text-muted);
+    max-width: 64ch;
+    margin-bottom: 20px;
+  }
+
+  .metric-box {
+    display: inline-flex;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--status);
+    margin-bottom: 18px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+  }
+
+  .detail-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+</style>

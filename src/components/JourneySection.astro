@@ -1,0 +1,175 @@
+---
+import { journeyItems, skillGroups } from '../data/site';
+---
+
+<section id="journey" class="section-block" aria-labelledby="journey-title">
+  <div class="site-container">
+    <div class="section-header">
+      <div class="section-eyebrow">02 / Background</div>
+      <h2 class="section-title" id="journey-title">Education &amp; Learning Path</h2>
+      <p class="section-subtitle">
+        No formal work experience yet. Here is my current BSIT coursework, self-directed roadmap, and the tools I actually use.
+      </p>
+    </div>
+
+    <div class="exp-grid">
+      <div>
+        <h3 class="sub-heading">Timeline</h3>
+        <ol class="timeline">
+          {journeyItems.map((item) => (
+            <li class="timeline-item">
+              <div class="timeline-date">
+                {item.period} &middot; {item.kind}
+              </div>
+              <div class="timeline-role">{item.role}</div>
+              <div class="timeline-org">{item.org}</div>
+              <p class="timeline-desc">{item.description}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div>
+        <h3 class="sub-heading">Tech Stack Matrix</h3>
+        <div class="stack-matrix">
+          {skillGroups.map((group) => (
+            <div class="stack-card">
+              <h3>{group.category}</h3>
+              <ul class="stack-tags">
+                {group.items.map((skill) => (
+                  <li>{skill}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    margin-bottom: 40px;
+  }
+
+  .exp-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  .sub-heading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .timeline {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -29px;
+    top: 6px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+
+  .timeline-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .timeline-role {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .timeline-org {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .timeline-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .stack-matrix {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .stack-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .stack-card h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .stack-tags li {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  @media (max-width: 960px) {
+    .exp-grid {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+</style>

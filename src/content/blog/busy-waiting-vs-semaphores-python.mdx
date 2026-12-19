@@ -1,0 +1,33 @@
+---
+title: "Busy-Waiting vs. Semaphores: Lessons from Simulating Race Conditions in Python"
+publishedAt: 2026-12-15
+excerpt: Notes from building a Python OS concurrency lab covering multiprocessing, race conditions, Test-and-Set spin locks, P/V semaphores, and Round-Robin scheduling.
+tags:
+  - python
+  - os
+  - concurrency
+draft: false
+---
+
+For our Operating Systems lab (`python-lab7`), we simulated six classic concurrency and scheduling problems using only Python's standard library (`multiprocessing`, `threading`, `time`, `random`, `sys`).
+
+## What the Lab Compares
+
+1. **Unsynchronized Shared State**: Multiple workers touch a shared critical region with no lock at all.
+2. **Test-and-Set (TS) Lock**: Prevents overlapping access, but waiting workers burn CPU cycles in a tight busy-wait loop.
+3. **Semaphores (`P` and `V` operations)**: Workers block cleanly while waiting instead of spinning on the CPU.
+
+## A Subtle Testing Surprise
+
+When I ran the lab suite three times on Python 3.15, even the unsynchronized race condition activity printed:
+
+```text
+Expected Value: 200000
+Final balance: 200000
+```
+
+That is a great reminder of why concurrency bugs are notorious: **passing a light local test does not prove thread or process safety**. OS scheduling timing happened to line up cleanly during those three runs, so the bug stayed hidden until contention hits.
+
+## Takeaway for Future Web Work
+
+Even in web backend development (like double-entry ledgers, counters, or rate limiters), never rely on timing luck. Use explicit synchronization primitives or atomic database constraints instead.
