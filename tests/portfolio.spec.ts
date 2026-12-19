@@ -8,6 +8,11 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('.status-pill')).toContainText('Still learning');
     await expect(page.getByRole('link', { name: /LinkedIn/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Resume/i })).toHaveCount(0);
+    await expect(page.locator('.portrait-caption')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Facebook/i })).toHaveAttribute(
+      'href',
+      'https://www.facebook.com/vnsannn',
+    );
 
     const portrait = page.locator('img[src="/images/vien-portrait.jpg"]');
     await expect(portrait).toBeVisible();

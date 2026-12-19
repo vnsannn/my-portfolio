@@ -10,6 +10,8 @@ export interface SiteProfile {
   email: string;
   githubUrl: string;
   githubHandle: string;
+  facebookUrl?: string;
+  facebookHandle?: string;
   linkedinUrl?: string;
   linkedinHandle?: string;
   resumeUrl?: string;

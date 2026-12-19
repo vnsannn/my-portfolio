@@ -12,6 +12,8 @@ export const siteProfile: SiteProfile = {
   email: 'viencalderon15@gmail.com',
   githubUrl: 'https://github.com/vnsannn',
   githubHandle: '@vnsannn',
+  facebookUrl: 'https://www.facebook.com/vnsannn',
+  facebookHandle: '@vnsannn',
   // Leave optional links undefined until ready so no dead links render.
   linkedinUrl: undefined,
   linkedinHandle: undefined,
