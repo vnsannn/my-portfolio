@@ -131,12 +131,13 @@ const payloadJson = JSON.stringify({
     var stopBtn = document.getElementById('term-stop-btn');
     var clearBtn = document.getElementById('term-clear-btn');
     var outputEl = document.getElementById('term-output');
-    var screenEl = document.getElementById('term-screen');
     var inputForm = document.getElementById('term-input-form');
     var promptLabel = document.getElementById('term-prompt-label');
     var inputEl = document.getElementById('term-input');
 
     var activeSession = null;
+    var IDLE_MESSAGE =
+      'Select a file and click "Run" to start the interactive terminal session.';
 
     function getProgramMeta(id) {
       return programs.find(function (p) { return p.id === id; }) || programs[0];
@@ -169,7 +170,7 @@ const payloadJson = JSON.stringify({
       outputEl.textContent = outputEl.textContent
         ? outputEl.textContent + '\n' + (line === undefined ? '' : line)
         : (line === undefined ? '' : line);
-      if (screenEl) screenEl.scrollTop = screenEl.scrollHeight;
+      outputEl.scrollTop = outputEl.scrollHeight;
     }
 
     function setPrompt(text) {
@@ -904,7 +905,17 @@ const payloadJson = JSON.stringify({
     });
 
     clearBtn?.addEventListener('click', function () {
-      clearOutput();
+      if (activeSession) {
+        var meta = getProgramMeta(selectEl.value);
+        outputEl.textContent =
+          '[Cleared] Still running: $ ' +
+          meta.command +
+          '\n  Use the prompt below to continue, or click Stop (EOF) to exit.';
+        outputEl.scrollTop = outputEl.scrollHeight;
+        if (inputEl) inputEl.focus();
+      } else {
+        outputEl.textContent = IDLE_MESSAGE;
+      }
     });
 
     inputForm?.addEventListener('submit', function (evt) {
@@ -1065,18 +1076,21 @@ const payloadJson = JSON.stringify({
   }
 
   .terminal-screen {
-    min-height: 290px;
-    max-height: 430px;
-    overflow-y: auto;
-    padding: 16px;
+    height: 360px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 10px;
+    overflow: hidden;
+    padding: 0;
   }
 
   .terminal-output {
+    flex: 1;
+    min-height: 0;
     margin: 0;
+    padding: 16px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12.5px;
     line-height: 1.6;
@@ -1085,12 +1099,20 @@ const payloadJson = JSON.stringify({
     overflow-wrap: anywhere;
   }
 
+  .terminal-output::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
   .terminal-input-row {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
+    padding: 10px 14px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
   }
 
   .term-prompt {

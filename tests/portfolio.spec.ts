@@ -14,11 +14,22 @@ test.describe('Portfolio UI and navigation flows', () => {
     const naturalWidth = await portrait.evaluate((el: HTMLImageElement) => el.naturalWidth);
     expect(naturalWidth).toBeGreaterThan(0);
 
+    // Portrait sits to the left of hero copy on desktop
+    const portraitBox = await page.locator('.portrait-card').boundingBox();
+    const copyBox = await page.locator('.hero-copy').boundingBox();
+    expect(portraitBox).not.toBeNull();
+    expect(copyBox).not.toBeNull();
+    expect(portraitBox!.x).toBeLessThan(copyBox!.x);
+
     await expect(page.locator('section.surface-hero')).toHaveCount(1);
     await expect(page.locator('section.surface-projects')).toHaveCount(1);
     await expect(page.locator('section.surface-journey')).toHaveCount(1);
     await expect(page.locator('section.surface-notes')).toHaveCount(1);
     await expect(page.locator('section.surface-contact')).toHaveCount(1);
+
+    // Watermark numerals alternate right / left / right / left
+    await expect(page.locator('#journey .section-watermark')).toHaveClass(/watermark-left/);
+    await expect(page.locator('#contact .section-watermark')).toHaveClass(/watermark-left/);
 
     // Single-line hero greeting and Claude terracotta accent check
     const heroCheck = await page.evaluate(() => {
@@ -107,12 +118,22 @@ test.describe('Portfolio UI and navigation flows', () => {
       'https://github.com/vnsannn/mini-system/blob/main/BankingSystem.java',
     );
 
+    await page.click('#term-clear-btn');
+    await expect(page.locator('#term-output')).toContainText(
+      'Select a file and click "Run" to start the interactive terminal session.',
+    );
+
     await page.click('#term-run-btn');
     for (const entry of ['1', 'Vien', '1001', '1234', '500']) {
       await page.fill('#term-input', entry);
       await page.press('#term-input', 'Enter');
     }
     await expect(page.locator('#term-output')).toContainText('Account opened for Vien');
+
+    // Clear while running preserves active session and input footer
+    await page.click('#term-clear-btn');
+    await expect(page.locator('#term-output')).toContainText('Still running:');
+    await expect(page.locator('#term-input-form')).toBeVisible();
 
     // Switch dropdown to QuizApplication.java and answer all 5 correctly
     await page.selectOption('#term-file-select', 'quiz');

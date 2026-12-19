@@ -308,6 +308,11 @@ code, pre, .font-mono {
   z-index: 0;
 }
 
+.section-watermark.watermark-left {
+  right: auto;
+  left: max(20px, calc((100% - 1120px) / 2 + 12px));
+}
+
 /* Distinct Per-Section Architectural Surfaces (Option A + B) */
 .surface-hero {
   background-color: var(--bg);

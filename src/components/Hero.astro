@@ -5,6 +5,23 @@ import { siteProfile } from '../data/site';
 <section class="hero section-block section-screen surface-hero" aria-labelledby="hero-title">
   <div class="site-container">
     <div class={siteProfile.avatarUrl ? 'hero-grid' : ''}>
+      {siteProfile.avatarUrl && (
+        <figure class="portrait-card interactive-card hero-enter delay-2">
+          <div class="portrait-frame">
+            <img
+              src={siteProfile.avatarUrl}
+              alt={siteProfile.avatarAlt ?? siteProfile.fullName}
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="portrait-caption">
+            <span>{siteProfile.handle}</span>
+            <span class="caption-muted">Bulacan, PH</span>
+          </figcaption>
+        </figure>
+      )}
+
       <div class="hero-copy">
         <div class="status-pill hero-enter delay-1">
           <span class="status-dot" aria-hidden="true"></span>
@@ -41,23 +58,6 @@ import { siteProfile } from '../data/site';
           <a href="#contact" class="btn-secondary">Contact Me</a>
         </div>
       </div>
-
-      {siteProfile.avatarUrl && (
-        <figure class="portrait-card interactive-card hero-enter delay-3">
-          <div class="portrait-frame">
-            <img
-              src={siteProfile.avatarUrl}
-              alt={siteProfile.avatarAlt ?? siteProfile.fullName}
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-          <figcaption class="portrait-caption">
-            <span>{siteProfile.handle}</span>
-            <span class="caption-muted">Bulacan, PH</span>
-          </figcaption>
-        </figure>
-      )}
     </div>
 
     <div class="meta-bar hero-enter delay-5" role="region" aria-label="Quick profile metadata">
@@ -155,7 +155,7 @@ import { siteProfile } from '../data/site';
 
   .hero-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 310px);
+    grid-template-columns: minmax(240px, 300px) minmax(0, 1.35fr);
     gap: 48px;
     align-items: center;
     margin-bottom: 52px;
