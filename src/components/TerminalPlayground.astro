@@ -725,9 +725,9 @@ const payloadJson = JSON.stringify({
     /* ---------------- PYTHON LAB 7 RUNNERS ---------------- */
     function printActivity1() {
       var parent = randInt(4100, 9500);
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 1: Process Creation');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Parent PID = ' + parent);
       for (var i = 1; i <= 3; i++) println('Child ' + i + ' started. PID = ' + (parent + randInt(40, 400) * i));
       for (var j = 1; j <= 3; j++) println('Child ' + j + ' finished.');
@@ -736,9 +736,9 @@ const payloadJson = JSON.stringify({
 
     function printActivity2() {
       println('');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 2: Race Condition');
-      println('------------------------------------------');
+      println('--------------------------------');
       for (var i = 1; i <= 3; i++) {
         var lost = i === 1 ? 0 : randInt(12000, 38000);
         println('Test ' + i + ': Exp 200000 | Final ' + (200000 - lost));
@@ -747,9 +747,9 @@ const payloadJson = JSON.stringify({
 
     function printActivity3() {
       println('');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 3: Test-and-Set Lock');
-      println('------------------------------------------');
+      println('--------------------------------');
       for (var i = 1; i <= 3; i++) {
         println('Test ' + i + ': Final 200000 | Spins ' + randInt(160000, 240000).toLocaleString());
       }
@@ -757,9 +757,9 @@ const payloadJson = JSON.stringify({
 
     function printActivity4() {
       println('');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 4: Semaphore (P/V)');
-      println('------------------------------------------');
+      println('--------------------------------');
       for (var i = 1; i <= 3; i++) {
         println('Test ' + i + ': Final 200000 | Spins 0');
       }
@@ -767,9 +767,9 @@ const payloadJson = JSON.stringify({
 
     function printActivity5() {
       println('');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 5: Producer-Consumer');
-      println('------------------------------------------');
+      println('--------------------------------');
       var sample = [
         "Produced: item-0 | Buffer: ['item-0']",
         'Consumed: item-0 | Buffer: []',
@@ -803,9 +803,9 @@ const payloadJson = JSON.stringify({
         else finish[pid] = elapsed;
       }
       println('');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Activity 6: Round-Robin (q=' + quantum + ')');
-      println('------------------------------------------');
+      println('--------------------------------');
       println('Execution order (pid, ran_for, time_now):');
       order.forEach(println);
       println('');
@@ -1097,14 +1097,15 @@ const payloadJson = JSON.stringify({
     margin: 0;
     padding: 16px;
     overflow-y: auto;
-    overflow-x: auto;
+    overflow-x: hidden;
     scrollbar-width: none;
     -ms-overflow-style: none;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12.5px;
     line-height: 1.6;
     color: var(--text);
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
   }
 
   .terminal-output::-webkit-scrollbar {

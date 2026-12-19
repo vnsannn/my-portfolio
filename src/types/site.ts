@@ -29,7 +29,14 @@ export interface JourneyItem {
   description: string;
 }
 
+export interface SkillItem {
+  name: string;
+  icon: string;
+  color: string;
+}
+
 export interface SkillGroup {
   category: string;
-  items: string[];
+  icon: string;
+  items: SkillItem[];
 }

@@ -17,16 +17,27 @@ For our Operating Systems lab (`python-lab7`), we simulated six classic concurre
 2. **Test-and-Set (TS) Lock**: Prevents overlapping access, but waiting workers burn CPU cycles in a tight busy-wait loop.
 3. **Semaphores (`P` and `V` operations)**: Workers block cleanly while waiting instead of spinning on the CPU.
 
-## A Subtle Testing Surprise
+## Why `balance += 1` Looks Atomic in CPython
 
-When I ran the lab suite three times on Python 3.15, even the unsynchronized race condition activity printed:
+While building `activity2.py`, I had to split the increment into an explicit read, switch-interval call, and write instead of `balance += 1`:
+
+```python
+temp = balance
+sys.setswitchinterval(0.001)
+balance = temp + 1
+# balance += 1  # rarely switches mid-statement on CPython 3.10+
+```
+
+Modern CPython (3.10+) skips GIL switch-timer checks (`eval_breaker`) between simple adjacent bytecodes, checking mostly on backward loop jumps and function calls. That makes `balance += 1` look atomic on light runs even though it is not guaranteed safe.
+
+On Python 3.15, even the split version can occasionally print:
 
 ```text
 Expected Value: 200000
 Final balance: 200000
 ```
 
-That is a great reminder of why concurrency bugs are notorious: **passing a light local test does not prove thread or process safety**. OS scheduling timing happened to line up cleanly during those three runs, so the bug stayed hidden until contention hits.
+Because `0.001s` (`1ms`) still lets one thread burn through many iterations before switching. Using a smaller interval (such as `1e-6`) or yielding explicitly with `time.sleep(0)` between read and write triggers lost updates reliably. **Passing a light local test does not prove thread or process safety.**
 
 ## Takeaway for Future Web Work
 

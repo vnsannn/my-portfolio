@@ -46,18 +46,41 @@ export const journeyItems: JourneyItem[] = [
 export const skillGroups: SkillGroup[] = [
   {
     category: 'Languages',
-    items: ['Java', 'Python', 'JavaScript', 'HTML5', 'CSS3'],
+    icon: 'code',
+    items: [
+      { name: 'Java', icon: 'coffee', color: '#E07A5F' },
+      { name: 'Python', icon: 'terminal', color: '#D4A843' },
+      { name: 'JavaScript', icon: 'braces', color: '#E0B94B' },
+      { name: 'HTML5', icon: 'file-code', color: '#D96B43' },
+      { name: 'CSS3', icon: 'palette', color: '#5B9BD5' },
+    ],
   },
   {
     category: 'Web & Styling',
-    items: ['Astro', 'Tailwind CSS', 'MDX', 'Responsive CSS'],
+    icon: 'layout',
+    items: [
+      { name: 'Astro', icon: 'rocket', color: '#D97757' },
+      { name: 'Tailwind CSS', icon: 'wind', color: '#38BDF8' },
+      { name: 'MDX', icon: 'file-text', color: '#E5A93B' },
+      { name: 'Responsive CSS', icon: 'smartphone', color: '#6BBF8A' },
+    ],
   },
   {
     category: 'CS Foundations',
-    items: ['Java OOP', 'OS Concurrency & Scheduling', 'Semantic HTML & Forms'],
+    icon: 'cpu',
+    items: [
+      { name: 'Java OOP', icon: 'boxes', color: '#D97757' },
+      { name: 'OS Concurrency & Scheduling', icon: 'layers', color: '#8FA888' },
+      { name: 'Semantic HTML & Forms', icon: 'check-square', color: '#C9956B' },
+    ],
   },
   {
     category: 'Tools',
-    items: ['Git', 'GitHub', 'VS Code'],
+    icon: 'wrench',
+    items: [
+      { name: 'Git', icon: 'git-branch', color: '#E06C53' },
+      { name: 'GitHub', icon: 'github', color: '#A8A59E' },
+      { name: 'VS Code', icon: 'laptop-code', color: '#5B9BD5' },
+    ],
   },
 ];

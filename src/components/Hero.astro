@@ -60,6 +60,13 @@ import { siteProfile } from '../data/site';
     </div>
 
     <div class="meta-bar hero-enter delay-5" role="region" aria-label="Quick profile metadata">
+      <div class="meta-cell meta-status-mobile">
+        <div class="meta-label">Status</div>
+        <div class="meta-value meta-status-value">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>{siteProfile.statusBadge}</span>
+        </div>
+      </div>
       <div class="meta-cell">
         <div class="meta-label">Focus</div>
         <div class="meta-value">{siteProfile.focus}</div>
@@ -275,7 +282,25 @@ import { siteProfile } from '../data/site';
     color: var(--text);
   }
 
+  .meta-status-mobile {
+    display: none;
+  }
+
+  .meta-status-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   @media (max-width: 860px) {
+    .status-pill {
+      display: none;
+    }
+
+    .meta-status-mobile {
+      display: block;
+    }
+
     .hero {
       padding: 36px 0 44px;
     }

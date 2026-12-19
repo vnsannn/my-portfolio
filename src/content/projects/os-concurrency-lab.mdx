@@ -55,11 +55,20 @@ Expected Value: 200000
 Final balance: 200000   # mutual exclusion enforced via blocking wait
 ```
 
-## Verification
+## Why `balance += 1` Looks Atomic in CPython
 
-Compiled all seven source modules with `python -m py_compile` and ran the full interactive suite (including bonus activities 5 and 6) end-to-end with exit code `0`.
+In `activity2.py`, I split the increment into an explicit read-modify-write with a switch-interval call instead of writing `balance += 1`:
 
-In the sample Round-Robin trace (quantum `3`), `P2` finished at `14`, `P3` at `22`, and `P1` at `23`, yielding an average waiting time of `12.0`.
+```python
+temp = balance
+sys.setswitchinterval(0.001)
+balance = temp + 1
+# balance += 1  # rarely races on modern CPython
+```
+
+- **Why `balance += 1` stopped losing updates:** Even though it compiles into multiple bytecodes (`LOAD_GLOBAL`, `LOAD_CONST`, `BINARY_OP`, `STORE_GLOBAL`), CPython 3.10+ no longer checks the GIL switch timer (`eval_breaker`) between simple adjacent bytecodes. It checks mostly at backward loop jumps and calls, so `balance += 1` typically finishes before the GIL switches threads.
+- **Why splitting read/write helps:** Introducing `temp = balance` and a C-level call (`sys.setswitchinterval(0.001)`) widens the critical region and gives the interpreter a point to switch threads between read and write.
+- **Why it can still print `200000` on fast CPUs:** `0.001s` (`1ms`) is long enough for one thread to complete many loop iterations uninterrupted. Lowering the interval (e.g., `1e-6`) or yielding explicitly with `time.sleep(0)` between read and write exposes lost updates consistently.
 
 ## Key Takeaway
 

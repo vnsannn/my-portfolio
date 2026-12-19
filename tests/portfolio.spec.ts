@@ -14,6 +14,19 @@ test.describe('Portfolio UI and navigation flows', () => {
       'https://www.facebook.com/vnsannn',
     );
 
+    // Square side-by-side social tiles with spacing
+    const ghBox = await page.getByRole('link', { name: /GitHub/i }).boundingBox();
+    const fbBox = await page.getByRole('link', { name: /Facebook/i }).boundingBox();
+    expect(ghBox).not.toBeNull();
+    expect(fbBox).not.toBeNull();
+    expect(ghBox!.width).toBeLessThanOrEqual(100);
+    expect(ghBox!.height).toBeGreaterThanOrEqual(64);
+    expect(Math.abs(ghBox!.y - fbBox!.y)).toBeLessThan(2);
+    expect(fbBox!.x).toBeGreaterThan(ghBox!.x + ghBox!.width);
+
+    // Colored SVG icons inside all 15 stack matrix badges
+    await expect(page.locator('#journey .stack-tags li svg')).toHaveCount(15);
+
     const portrait = page.locator('img[src="/images/vien-portrait.jpg"]');
     await expect(portrait).toBeVisible();
     const naturalWidth = await portrait.evaluate((el: HTMLImageElement) => el.naturalWidth);
@@ -167,6 +180,14 @@ test.describe('Portfolio UI and navigation flows', () => {
     await page.goto('/projects/os-concurrency-lab');
     await expect(page.locator('.prose-content')).toContainText('Synchronization Comparison');
     await expect(page.locator('.prose-content table')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Verification' })).toHaveCount(0);
+    await expect(page.locator('.prose-content')).toContainText(
+      'Why balance += 1 Looks Atomic in CPython',
+    );
+    const termWrap = await page
+      .locator('#term-output')
+      .evaluate((el) => getComputedStyle(el).whiteSpace);
+    expect(termWrap).toBe('pre-wrap');
 
     // Run main.py with bonus prompt = y
     await page.click('#term-run-btn');
@@ -262,6 +283,9 @@ test.describe('Portfolio UI and navigation flows', () => {
     // Mobile 375x812: overlay hamburger menu must not shift content or progress bar
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto('/');
+    await expect(page.locator('.status-pill')).toBeHidden();
+    await expect(page.locator('.meta-status-mobile')).toBeVisible();
+    await expect(page.locator('.meta-status-mobile')).toContainText('Still learning');
     const headerBefore = await page.locator('.site-header').boundingBox();
     const mainBefore = await page.locator('main').boundingBox();
     const progBefore = await page.locator('#scroll-progress').boundingBox();
