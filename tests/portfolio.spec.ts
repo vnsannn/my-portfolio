@@ -174,10 +174,25 @@ test.describe('Portfolio UI and navigation flows', () => {
     await page.goto('/');
     await expect(page.locator('.project-card .terminal-preview')).toHaveCount(0);
 
-    // ArrowRight moves from hero to #projects
+    // ArrowRight moves from hero to #projects without leaving a hash in URL
     await page.keyboard.press('ArrowRight');
-    await page.waitForTimeout(300);
-    await expect(page).toHaveURL(/#projects$/);
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(() => ({
+            hash: window.location.hash,
+            nearTop:
+              Math.abs(document.getElementById('projects')?.getBoundingClientRect().top ?? 9999) <
+              260,
+          })),
+        { timeout: 5000 },
+      )
+      .toEqual({ hash: '', nearTop: true });
+
+    // Same-page nav link scrolls to #writing and keeps URL hash clean
+    await page.locator('.nav-links a[href="/#writing"]').click();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => window.location.hash)).toBe('');
 
     // Pressing 't' toggles theme outside inputs
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -294,7 +309,12 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('.prose-content pre').first()).toBeVisible();
 
     await page.getByRole('link', { name: 'Back to Notes' }).click();
-    await expect(page).toHaveURL(/\/#writing$/);
+    await expect.poll(async () => new URL(page.url()).pathname).toBe('/');
+    await expect.poll(async () => new URL(page.url()).hash).toBe('');
+    const writingTop = await page.evaluate(
+      () => Math.abs(document.getElementById('writing')?.getBoundingClientRect().top ?? 9999),
+    );
+    expect(writingTop).toBeLessThan(350);
     const scrollable = await page.evaluate(
       () => document.documentElement.scrollHeight > window.innerHeight,
     );
@@ -514,13 +534,20 @@ test.describe('Portfolio UI and navigation flows', () => {
     page,
   }) => {
     await page.goto('/#contact');
-    await page.waitForTimeout(250);
+    await expect.poll(async () => page.evaluate(() => window.location.hash)).toBe('');
     const contactReveals = page.locator('#contact .reveal');
     const revealCount = await contactReveals.count();
     expect(revealCount).toBeGreaterThan(0);
     for (let i = 0; i < revealCount; i++) {
       await expect(contactReveals.nth(i)).toHaveClass(/is-visible/);
     }
+
+    // Real loading states resolved cleanly once hydrated
+    await expect(page.locator('#bulacan-clock')).not.toHaveClass(/clock-skeleton/);
+    await expect(page.locator('#bulacan-clock')).toContainText('PHT');
+    await expect(page.locator('#hero-portrait-blob')).not.toHaveClass(/is-loading/);
+    await expect(page.locator('#route-loader')).toHaveCount(1);
+    await expect(page.locator('#contact-submit .btn-spinner')).toBeHidden();
 
     await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
     await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);

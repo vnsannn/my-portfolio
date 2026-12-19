@@ -206,7 +206,10 @@ import { siteProfile } from '../data/site';
 
           <div class="form-footer">
             <span class="form-hint">Protected by strict validation &amp; rate limiting.</span>
-            <button type="submit" class="btn-primary" id="contact-submit">Send Message</button>
+            <button type="submit" class="btn-primary" id="contact-submit" aria-busy="false">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">Send Message</span>
+            </button>
           </div>
         </form>
       </div>
@@ -674,9 +677,16 @@ import { siteProfile } from '../data/site';
         return;
       }
 
+      var submitLabel = submitBtn.querySelector('.btn-label');
+      var originalText = submitLabel ? submitLabel.textContent : submitBtn.textContent;
       submitBtn.disabled = true;
-      var originalText = submitBtn.textContent;
-      submitBtn.textContent = 'Sending...';
+      submitBtn.classList.add('is-loading');
+      submitBtn.setAttribute('aria-busy', 'true');
+      if (fields.name.input) fields.name.input.disabled = true;
+      if (fields.email.input) fields.email.input.disabled = true;
+      if (fields.message.input) fields.message.input.disabled = true;
+      if (submitLabel) submitLabel.textContent = 'Sending...';
+      else submitBtn.textContent = 'Sending...';
 
       try {
         var payload = {
@@ -724,7 +734,13 @@ import { siteProfile } from '../data/site';
         showSummary([{ id: '', text: 'Network error while sending your message. Please email me directly.' }]);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
+        submitBtn.classList.remove('is-loading');
+        submitBtn.setAttribute('aria-busy', 'false');
+        if (fields.name.input) fields.name.input.disabled = false;
+        if (fields.email.input) fields.email.input.disabled = false;
+        if (fields.message.input) fields.message.input.disabled = false;
+        if (submitLabel) submitLabel.textContent = originalText;
+        else submitBtn.textContent = originalText;
       }
     });
   })();

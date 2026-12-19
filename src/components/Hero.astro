@@ -9,8 +9,9 @@ import { siteProfile } from '../data/site';
         <figure class="portrait-blob-wrap hero-enter delay-2">
           <div class="portrait-blob-stage">
             <div class="portrait-blob-accent" aria-hidden="true"></div>
-            <div class="portrait-blob">
+            <div class="portrait-blob" id="hero-portrait-blob">
               <img
+                id="hero-portrait-img"
                 src={siteProfile.avatarUrl}
                 alt={siteProfile.avatarAlt ?? siteProfile.fullName}
                 loading="eager"
@@ -74,7 +75,7 @@ import { siteProfile } from '../data/site';
       <div class="meta-cell">
         <div class="meta-label">Location</div>
         <div class="meta-value">
-          Bulacan, PH &middot; <span id="bulacan-clock" class="clock-text">PHT</span>
+          Bulacan, PH &middot; <span id="bulacan-clock" class="clock-text clock-skeleton">&nbsp;</span>
         </div>
       </div>
       <div class="meta-cell">
@@ -149,6 +150,22 @@ import { siteProfile } from '../data/site';
     font-size: 13px;
     font-weight: 500;
     color: var(--accent);
+  }
+
+  .clock-skeleton {
+    display: inline-block;
+    width: 78px;
+    height: 13px;
+    border-radius: 4px;
+    vertical-align: middle;
+    background: linear-gradient(
+      110deg,
+      var(--surface-elevated) 25%,
+      var(--skeleton-shine) 50%,
+      var(--surface-elevated) 75%
+    );
+    background-size: 220% 100%;
+    animation: skeletonShimmer 1.6s linear infinite;
   }
 
   .hero-lead {
@@ -231,6 +248,19 @@ import { siteProfile } from '../data/site';
     transform: scale(1.02);
   }
 
+  .portrait-blob.is-loading {
+    background: linear-gradient(
+      110deg,
+      var(--surface-elevated) 25%,
+      var(--skeleton-shine) 50%,
+      var(--surface-elevated) 75%
+    );
+    background-size: 220% 100%;
+    animation:
+      blobMorph 11s ease-in-out infinite,
+      skeletonShimmer 1.6s linear infinite;
+  }
+
   .portrait-blob img {
     display: block;
     width: 100%;
@@ -239,6 +269,11 @@ import { siteProfile } from '../data/site';
     object-position: 55% 18%;
     transform: scale(1.18);
     transform-origin: 55% 16%;
+    transition: opacity 0.28s ease;
+  }
+
+  .portrait-blob.is-loading img {
+    opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -376,6 +411,17 @@ import { siteProfile } from '../data/site';
 
 <script is:inline>
   (function () {
+    var portraitBlob = document.getElementById('hero-portrait-blob');
+    var portraitImg = document.getElementById('hero-portrait-img');
+    if (portraitBlob && portraitImg && !portraitImg.complete) {
+      portraitBlob.classList.add('is-loading');
+      var clearPortraitLoading = function () {
+        portraitBlob.classList.remove('is-loading');
+      };
+      portraitImg.addEventListener('load', clearPortraitLoading, { once: true });
+      portraitImg.addEventListener('error', clearPortraitLoading, { once: true });
+    }
+
     var clockEl = document.getElementById('bulacan-clock');
     if (!clockEl) return;
 
@@ -391,6 +437,7 @@ import { siteProfile } from '../data/site';
       } catch (e) {
         clockEl.textContent = 'UTC+8';
       }
+      clockEl.classList.remove('clock-skeleton');
     }
 
     updateClock();

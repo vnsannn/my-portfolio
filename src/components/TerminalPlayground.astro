@@ -1079,6 +1079,9 @@ const payloadJson = JSON.stringify({
   }
 
   .term-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     font-size: 10.5px;
@@ -1086,6 +1089,16 @@ const payloadJson = JSON.stringify({
 
   .term-state.is-running {
     color: var(--status);
+  }
+
+  .term-state.is-running::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--status);
+    box-shadow: 0 0 0 3px var(--status-bg);
+    animation: statusPulse 2s ease-in-out infinite;
   }
 
   .terminal-screen {

@@ -61,10 +61,11 @@ const {
   </head>
   <body id="top" data-prev-url={prevUrl} data-next-url={nextUrl}>
     <a href="#main-content" class="skip-link">Skip to content</a>
+    <div id="route-loader" class="route-loader" aria-hidden="true"></div>
     <div class="paper-grain" aria-hidden="true"></div>
     <div class="pointer-glow" aria-hidden="true"></div>
     <Header />
-    <main id="main-content">
+    <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <Footer />
@@ -219,15 +220,38 @@ const {
           });
         }
 
-        /* 4. Once-Only Scroll Reveal */
+        /* 4. Once-Only Scroll Reveal & Clean Hash Handling */
         var reveals = document.querySelectorAll('.reveal');
+        var revealObserver = null;
+
+        function stripUrlHash() {
+          if (window.location.hash && window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          }
+        }
+
+        function markRevealed(el) {
+          el.classList.add('is-visible');
+          if (revealObserver) revealObserver.unobserve(el);
+        }
+
+        function revealTargetAndChildren(target) {
+          if (!target) return;
+          if (target.classList && target.classList.contains('reveal')) {
+            markRevealed(target);
+          }
+          if (target.querySelectorAll) {
+            target.querySelectorAll('.reveal').forEach(markRevealed);
+          }
+        }
+
         if (reveals.length > 0) {
           if (reduced || !('IntersectionObserver' in window)) {
             reveals.forEach(function (el) {
               el.classList.add('is-visible');
             });
           } else {
-            var revealObserver = new IntersectionObserver(
+            revealObserver = new IntersectionObserver(
               function (entries, observer) {
                 entries.forEach(function (entry) {
                   if (entry.isIntersecting) {
@@ -241,38 +265,51 @@ const {
             reveals.forEach(function (el) {
               revealObserver.observe(el);
             });
-
-            function revealHashTarget() {
-              var hash = window.location.hash;
-              if (hash && hash.length > 1) {
-                var target = document.getElementById(decodeURIComponent(hash.slice(1)));
-                if (target) {
-                  if (target.classList && target.classList.contains('reveal')) {
-                    target.classList.add('is-visible');
-                    revealObserver.unobserve(target);
-                  }
-                  target.querySelectorAll('.reveal').forEach(function (el) {
-                    el.classList.add('is-visible');
-                    revealObserver.unobserve(el);
-                  });
-                }
-              }
-              reveals.forEach(function (el) {
-                if (el.classList.contains('is-visible')) return;
-                var rect = el.getBoundingClientRect();
-                if (rect.top < window.innerHeight + 40) {
-                  el.classList.add('is-visible');
-                  revealObserver.unobserve(el);
-                }
-              });
-            }
-
-            revealHashTarget();
-            window.addEventListener('hashchange', revealHashTarget);
-            window.addEventListener('load', revealHashTarget);
-            window.setTimeout(revealHashTarget, 120);
           }
         }
+
+        function handleIncomingHash(shouldStrip) {
+          var hash = window.location.hash;
+          if (hash && hash.length > 1) {
+            var targetId = '';
+            try {
+              targetId = decodeURIComponent(hash.slice(1));
+            } catch (e) {
+              targetId = hash.slice(1);
+            }
+            var target = document.getElementById(targetId);
+            if (target) {
+              revealTargetAndChildren(target);
+              if (targetId === 'top') {
+                window.scrollTo({ top: 0, behavior: 'instant' });
+              } else {
+                target.scrollIntoView({ behavior: 'instant' });
+              }
+            }
+            if (shouldStrip) {
+              stripUrlHash();
+            }
+          }
+          reveals.forEach(function (el) {
+            if (el.classList.contains('is-visible')) return;
+            var rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight + 40) {
+              markRevealed(el);
+            }
+          });
+        }
+
+        handleIncomingHash(false);
+        window.addEventListener('hashchange', function () {
+          handleIncomingHash(false);
+          window.setTimeout(stripUrlHash, 80);
+        });
+        window.addEventListener('load', function () {
+          handleIncomingHash(true);
+        });
+        window.setTimeout(function () {
+          handleIncomingHash(true);
+        }, 140);
 
         /* 5. Keyboard Shortcuts: ArrowLeft/ArrowRight prev/next, T toggles theme */
         var homeSectionOrder = ['top', 'projects', 'journey', 'writing', 'contact'];
@@ -329,12 +366,86 @@ const {
               var nextId = homeSectionOrder[nextIdx];
               var el = document.getElementById(nextId);
               if (el) {
+                revealTargetAndChildren(el);
                 el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-                if (history && history.replaceState) {
-                  history.replaceState(null, '', nextId === 'top' ? '#top' : '#' + nextId);
-                }
               }
             }
+          }
+        });
+
+        /* 6. Clean Anchor Scroll (No Hash in URL) & Top Route Loader */
+        var routeLoader = document.getElementById('route-loader');
+        window.addEventListener('pageshow', function () {
+          if (routeLoader) routeLoader.classList.remove('is-loading');
+        });
+
+        document.addEventListener('click', function (evt) {
+          if (evt.defaultPrevented || evt.button !== 0) return;
+          if (evt.metaKey || evt.ctrlKey || evt.shiftKey || evt.altKey) return;
+          var anchor =
+            evt.target && evt.target.closest ? evt.target.closest('a[href]') : null;
+          if (!anchor) return;
+          if (anchor.hasAttribute('download')) return;
+          var targetAttr = anchor.getAttribute('target');
+          if (targetAttr && targetAttr !== '_self') return;
+
+          var rawHref = anchor.getAttribute('href') || '';
+          if (
+            rawHref.startsWith('mailto:') ||
+            rawHref.startsWith('tel:') ||
+            rawHref.startsWith('javascript:')
+          ) {
+            return;
+          }
+
+          var url;
+          try {
+            url = new URL(anchor.href, window.location.href);
+          } catch (e) {
+            return;
+          }
+          if (url.origin !== window.location.origin) return;
+
+          var samePage =
+            url.pathname === window.location.pathname &&
+            url.search === window.location.search;
+
+          if (samePage && url.hash && url.hash.length > 1) {
+            var id = '';
+            try {
+              id = decodeURIComponent(url.hash.slice(1));
+            } catch (e) {
+              id = url.hash.slice(1);
+            }
+            var destEl = document.getElementById(id);
+            if (destEl) {
+              evt.preventDefault();
+              revealTargetAndChildren(destEl);
+              if (id === 'top') {
+                window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+              } else {
+                destEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+              }
+              var tagName = destEl.tagName ? destEl.tagName.toUpperCase() : '';
+              if (
+                id === 'main-content' ||
+                tagName === 'INPUT' ||
+                tagName === 'TEXTAREA' ||
+                tagName === 'SELECT'
+              ) {
+                try {
+                  destEl.focus({ preventScroll: true });
+                } catch (e) {
+                  /* ignore */
+                }
+              }
+              stripUrlHash();
+            }
+            return;
+          }
+
+          if (!samePage && routeLoader) {
+            routeLoader.classList.add('is-loading');
           }
         });
       })();

@@ -28,6 +28,7 @@
   --timeline-wash: rgba(217, 119, 87, 0.06);
   --header-bg: rgba(20, 20, 19, 0.86);
   --code-bg: #111110;
+  --skeleton-shine: rgba(245, 244, 238, 0.08);
   color-scheme: dark;
 }
 
@@ -57,6 +58,7 @@
   --timeline-wash: rgba(193, 95, 60, 0.05);
   --header-bg: rgba(250, 249, 245, 0.9);
   --code-bg: #F2F0E8;
+  --skeleton-shine: rgba(255, 255, 255, 0.65);
   color-scheme: light;
 }
 
@@ -98,6 +100,10 @@ body {
 
 main {
   flex: 1;
+}
+
+main:focus:not(:focus-visible) {
+  outline: none;
 }
 
 h1, h2, h3, h4 {
@@ -244,6 +250,75 @@ code, pre, .font-mono {
   .interactive-card:hover::after {
     opacity: 1;
   }
+}
+
+/* Loading States: Shimmer Skeleton, Button Spinner & Top Route Loader */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes btnSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes routeIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.route-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.route-loader::after {
+  content: '';
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-strong), transparent);
+}
+
+.route-loader.is-loading {
+  opacity: 1;
+}
+
+.route-loader.is-loading::after {
+  animation: routeIndeterminate 1.1s ease-in-out infinite;
+}
+
+.btn-spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btnSpin 0.65s linear infinite;
+  flex-shrink: 0;
+}
+
+.btn-primary.is-loading .btn-spinner {
+  display: inline-block;
 }
 
 /* Minimal Animations */
