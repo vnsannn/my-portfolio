@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import JavaSuitePlayground from '../../components/JavaSuitePlayground.astro';
+import ConcurrencyPlayground from '../../components/ConcurrencyPlayground.astro';
 import { getPublishedProjects, type ProjectEntry } from '../../lib/content';
 import { siteProfile } from '../../data/site';
 
@@ -19,6 +21,9 @@ interface Props {
 const { project } = Astro.props;
 const { Content, headings } = await render(project);
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+if (project.data.playground) {
+  tocHeadings.push({ depth: 2, slug: 'playground', text: 'Try It Yourself' });
+}
 ---
 
 <BaseLayout
@@ -60,6 +65,9 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
           <div class="prose-content">
             <Content />
           </div>
+
+          {project.data.playground === 'java-suite' && <JavaSuitePlayground />}
+          {project.data.playground === 'python-lab7' && <ConcurrencyPlayground />}
         </div>
 
         <aside class="case-sidebar" aria-label="Project details and table of contents">

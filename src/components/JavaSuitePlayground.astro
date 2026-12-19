@@ -1,0 +1,1005 @@
+---
+import { QUIZ_QUESTIONS, SHIPPING_FEE, STORE_CATALOG } from '../lib/playgrounds';
+
+const javaFiles = [
+  { id: 'banking', label: 'BankingSystem.java' },
+  { id: 'cart', label: 'ShoppingCartSystem.java' },
+  { id: 'tasks', label: 'TaskManagementSystem.java' },
+  { id: 'contacts', label: 'ContactManagementSystem.java' },
+  { id: 'quiz', label: 'QuizApplication.java' },
+] as const;
+
+const payloadJson = JSON.stringify({
+  catalog: STORE_CATALOG,
+  shippingFee: SHIPPING_FEE,
+  questions: QUIZ_QUESTIONS,
+});
+---
+
+<section class="playground-section" aria-labelledby="playground">
+  <div class="playground-header">
+    <div>
+      <h2 id="playground">Try It Yourself</h2>
+      <p class="playground-sub">
+        Pick any source file below to test its real rules, catalog data, or quiz items directly in your browser.
+      </p>
+    </div>
+    <a
+      id="java-source-link"
+      class="source-link"
+      href="https://github.com/vnsannn/mini-system/blob/main/BankingSystem.java"
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      <span>View Source</span>
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M7 17 17 7"></path>
+        <path d="M7 7h10v10"></path>
+      </svg>
+    </a>
+  </div>
+
+  <div class="workbench">
+    <div class="file-tabs" role="tablist" aria-label="Java mini-system source files">
+      {javaFiles.map((file, index) => (
+        <button
+          type="button"
+          role="tab"
+          class="file-tab"
+          data-java-tab={file.id}
+          data-source-file={file.label}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          aria-controls={`java-panel-${file.id}`}
+        >
+          {file.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="workbench-body">
+      <!-- BankingSystem.java -->
+      <div id="java-panel-banking" class="tab-panel" role="tabpanel" data-java-panel="banking">
+        <div class="panel-grid">
+          <div class="panel-controls">
+            <h3 class="mini-heading">Open Account</h3>
+            <div class="form-row">
+              <label for="bank-name">Account Name</label>
+              <input id="bank-name" type="text" placeholder="Vien Calderon" />
+            </div>
+            <div class="two-col">
+              <div class="form-row">
+                <label for="bank-number">Account #</label>
+                <input id="bank-number" type="text" placeholder="1001" />
+              </div>
+              <div class="form-row">
+                <label for="bank-pin">4-Digit PIN</label>
+                <input id="bank-pin" type="password" maxlength="4" placeholder="1234" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="bank-opening">Opening Deposit (PHP)</label>
+              <input id="bank-opening" type="number" min="0" step="0.01" value="500" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary pg-btn" id="bank-open-btn">Open Account</button>
+              <button type="button" class="btn-secondary pg-btn" id="bank-reset-btn">Reset</button>
+            </div>
+
+            <div class="divider"></div>
+            <h3 class="mini-heading">Transactions</h3>
+            <div class="form-row">
+              <label for="bank-amount">Amount (PHP)</label>
+              <input id="bank-amount" type="number" min="0" step="0.01" value="250" />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-secondary pg-btn" id="bank-deposit-btn">Deposit</button>
+              <button type="button" class="btn-secondary pg-btn" id="bank-withdraw-btn">Withdraw</button>
+            </div>
+          </div>
+
+          <div class="console-pane">
+            <div class="console-bar">
+              <span>BankingSystem Console</span>
+              <span id="bank-balance-pill" class="status-badge">No account</span>
+            </div>
+            <pre id="bank-log" class="console-log" aria-live="polite">Banking System ready. Open an account to begin.</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ShoppingCartSystem.java -->
+      <div id="java-panel-cart" class="tab-panel" role="tabpanel" data-java-panel="cart" hidden>
+        <div class="panel-grid">
+          <div>
+            <h3 class="mini-heading">Store Catalog</h3>
+            <div id="cart-catalog" class="catalog-list"></div>
+          </div>
+          <div class="console-pane">
+            <div class="console-bar">
+              <span>Shopping Cart Receipt</span>
+              <button type="button" class="tiny-btn" id="cart-clear-btn">Clear Cart</button>
+            </div>
+            <div id="cart-items" class="receipt-body" aria-live="polite">
+              <p class="empty-note">Cart is empty. Add items from the catalog.</p>
+            </div>
+            <div class="receipt-totals">
+              <div><span>Subtotal</span><span id="cart-subtotal">PHP 0.00</span></div>
+              <div><span>Shipping</span><span id="cart-shipping">PHP 0.00</span></div>
+              <div class="total-line"><span>Total</span><span id="cart-total">PHP 0.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TaskManagementSystem.java -->
+      <div id="java-panel-tasks" class="tab-panel" role="tabpanel" data-java-panel="tasks" hidden>
+        <div class="panel-grid">
+          <div class="panel-controls">
+            <h3 class="mini-heading">Add Task</h3>
+            <div class="form-row">
+              <label for="task-title">Task Title</label>
+              <input id="task-title" type="text" placeholder="Finish OS lab report" />
+            </div>
+            <div class="two-col">
+              <div class="form-row">
+                <label for="task-owner">Owner</label>
+                <input id="task-owner" type="text" placeholder="Vien" />
+              </div>
+              <div class="form-row">
+                <label for="task-project">Project</label>
+                <input id="task-project" type="text" placeholder="BSIT-2A" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="task-priority">Priority</label>
+              <select id="task-priority">
+                <option value="High">1 - High</option>
+                <option value="Medium" selected>2 - Medium</option>
+                <option value="Low">3 - Low</option>
+              </select>
+            </div>
+            <button type="button" class="btn-primary pg-btn" id="task-add-btn">Add Task</button>
+            <p id="task-feedback" class="pg-feedback" aria-live="polite"></p>
+          </div>
+          <div class="console-pane">
+            <div class="console-bar">
+              <span>Task Board</span>
+              <span id="task-count" class="status-badge">0 task/s</span>
+            </div>
+            <ul id="task-list" class="item-list" aria-live="polite">
+              <li class="empty-note">Nothing here yet. Add a task to start.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ContactManagementSystem.java -->
+      <div id="java-panel-contacts" class="tab-panel" role="tabpanel" data-java-panel="contacts" hidden>
+        <div class="panel-grid">
+          <div class="panel-controls">
+            <h3 class="mini-heading">Add Contact</h3>
+            <div class="two-col">
+              <div class="form-row">
+                <label for="ct-name">Name</label>
+                <input id="ct-name" type="text" placeholder="Jordan Lee" />
+              </div>
+              <div class="form-row">
+                <label for="ct-age">Age</label>
+                <input id="ct-age" type="number" min="1" max="120" value="20" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="ct-email">Email</label>
+              <input id="ct-email" type="email" placeholder="jordan@example.com" />
+            </div>
+            <div class="form-row">
+              <label for="ct-phone">Phone</label>
+              <input id="ct-phone" type="text" placeholder="0917-000-0000" />
+            </div>
+            <button type="button" class="btn-primary pg-btn" id="ct-add-btn">Add Contact</button>
+            <p id="ct-feedback" class="pg-feedback" aria-live="polite"></p>
+          </div>
+          <div class="console-pane">
+            <div class="console-bar">
+              <span>Contact Book</span>
+              <span id="ct-count" class="status-badge">0 contact/s</span>
+            </div>
+            <ul id="ct-list" class="item-list" aria-live="polite">
+              <li class="empty-note">Contact book is empty.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- QuizApplication.java -->
+      <div id="java-panel-quiz" class="tab-panel" role="tabpanel" data-java-panel="quiz" hidden>
+        <form id="quiz-form" class="quiz-wrap">
+          <div id="quiz-questions" class="quiz-questions"></div>
+          <div class="btn-row">
+            <button type="submit" class="btn-primary pg-btn">Submit Answers</button>
+            <button type="button" class="btn-secondary pg-btn" id="quiz-reset-btn">Retake Quiz</button>
+          </div>
+          <div id="quiz-result" class="console-log" aria-live="polite" hidden></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="java-playground-data" type="application/json" set:html={payloadJson}></script>
+
+<script is:inline>
+  (function () {
+    var dataEl = document.getElementById('java-playground-data');
+    if (!dataEl) return;
+    var data = JSON.parse(dataEl.textContent || '{}');
+    var baseRepo = 'https://github.com/vnsannn/mini-system/blob/main/';
+
+    /* File Selector Tabs */
+    var tabs = document.querySelectorAll('[data-java-tab]');
+    var panels = document.querySelectorAll('[data-java-panel]');
+    var sourceLink = document.getElementById('java-source-link');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var target = tab.getAttribute('data-java-tab');
+        var sourceFile = tab.getAttribute('data-source-file');
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', String(t === tab));
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.getAttribute('data-java-panel') !== target;
+        });
+        if (sourceLink && sourceFile) {
+          sourceLink.href = baseRepo + sourceFile;
+        }
+      });
+    });
+
+    function fmtPeso(value) {
+      return 'PHP ' + Number(value).toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    /* 1. BankingSystem.java */
+    var bankAccount = null;
+    var bankLog = document.getElementById('bank-log');
+    var bankBalancePill = document.getElementById('bank-balance-pill');
+
+    function appendBankLine(line) {
+      if (!bankLog) return;
+      bankLog.textContent = bankLog.textContent + '\n' + line;
+      bankLog.scrollTop = bankLog.scrollHeight;
+    }
+
+    function updateBankPill() {
+      if (!bankBalancePill) return;
+      bankBalancePill.textContent = bankAccount
+        ? bankAccount.number + ' | ' + fmtPeso(bankAccount.balance)
+        : 'No account';
+    }
+
+    document.getElementById('bank-open-btn')?.addEventListener('click', function () {
+      var name = (document.getElementById('bank-name').value || '').trim();
+      var number = (document.getElementById('bank-number').value || '').trim();
+      var pin = (document.getElementById('bank-pin').value || '').trim();
+      var opening = parseFloat(document.getElementById('bank-opening').value);
+
+      if (!name) return appendBankLine('  [!] Name cannot be empty.');
+      if (!number) return appendBankLine('  [!] Account number cannot be empty.');
+      if (!/^\d{4}$/.test(pin)) return appendBankLine('  [!] PIN must be exactly 4 digits.');
+      if (isNaN(opening) || opening < 0) return appendBankLine('  [!] Invalid opening deposit.');
+
+      bankAccount = { name: name, number: number, pin: pin, balance: opening };
+      updateBankPill();
+      appendBankLine('  [OK] Account opened for ' + name + ' (#' + number + ') with ' + fmtPeso(opening) + '.');
+    });
+
+    document.getElementById('bank-reset-btn')?.addEventListener('click', function () {
+      bankAccount = null;
+      updateBankPill();
+      if (bankLog) bankLog.textContent = 'Banking System reset. Open an account to begin.';
+    });
+
+    document.getElementById('bank-deposit-btn')?.addEventListener('click', function () {
+      if (!bankAccount) return appendBankLine('  [!] Open an account first.');
+      var amt = parseFloat(document.getElementById('bank-amount').value);
+      if (isNaN(amt) || amt <= 0) return appendBankLine('  [!] Deposit amount must be greater than 0.');
+      bankAccount.balance = Math.round((bankAccount.balance + amt) * 100) / 100;
+      updateBankPill();
+      appendBankLine('  [OK] Deposited ' + fmtPeso(amt) + '. New balance: ' + fmtPeso(bankAccount.balance));
+    });
+
+    document.getElementById('bank-withdraw-btn')?.addEventListener('click', function () {
+      if (!bankAccount) return appendBankLine('  [!] Open an account first.');
+      var amt = parseFloat(document.getElementById('bank-amount').value);
+      if (isNaN(amt) || amt <= 0) return appendBankLine('  [!] Withdrawal amount must be greater than 0.');
+      if (amt > bankAccount.balance) {
+        return appendBankLine('  [!] Insufficient balance. Available: ' + fmtPeso(bankAccount.balance));
+      }
+      bankAccount.balance = Math.round((bankAccount.balance - amt) * 100) / 100;
+      updateBankPill();
+      appendBankLine('  [OK] Withdrew ' + fmtPeso(amt) + '. New balance: ' + fmtPeso(bankAccount.balance));
+    });
+
+    /* 2. ShoppingCartSystem.java */
+    var catalog = (data.catalog || []).map(function (item) {
+      return { id: item.id, name: item.name, price: item.price, stock: item.stock, initialStock: item.stock };
+    });
+    var shippingFee = Number(data.shippingFee || 50);
+    var cart = [];
+    var catalogEl = document.getElementById('cart-catalog');
+    var cartItemsEl = document.getElementById('cart-items');
+
+    function renderCatalog() {
+      if (!catalogEl) return;
+      catalogEl.replaceChildren();
+      catalog.forEach(function (prod) {
+        var row = document.createElement('div');
+        row.className = 'catalog-row';
+
+        var info = document.createElement('div');
+        var title = document.createElement('strong');
+        title.textContent = prod.name;
+        var meta = document.createElement('span');
+        meta.className = 'catalog-meta';
+        meta.textContent = fmtPeso(prod.price) + ' | Stock: ' + prod.stock;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tiny-btn';
+        btn.textContent = prod.stock > 0 ? '+ Add' : 'Sold Out';
+        btn.disabled = prod.stock <= 0;
+        btn.addEventListener('click', function () {
+          if (prod.stock <= 0) return;
+          prod.stock -= 1;
+          var existing = cart.find(function (c) { return c.id === prod.id; });
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+          }
+          renderCatalog();
+          renderCart();
+        });
+
+        row.appendChild(info);
+        row.appendChild(btn);
+        catalogEl.appendChild(row);
+      });
+    }
+
+    function renderCart() {
+      if (!cartItemsEl) return;
+      cartItemsEl.replaceChildren();
+      if (cart.length === 0) {
+        var p = document.createElement('p');
+        p.className = 'empty-note';
+        p.textContent = 'Cart is empty. Add items from the catalog.';
+        cartItemsEl.appendChild(p);
+      } else {
+        cart.forEach(function (line) {
+          var row = document.createElement('div');
+          row.className = 'receipt-line';
+          var left = document.createElement('span');
+          left.textContent = line.name + ' x' + line.qty;
+          var right = document.createElement('span');
+          right.textContent = fmtPeso(line.price * line.qty);
+          row.appendChild(left);
+          row.appendChild(right);
+          cartItemsEl.appendChild(row);
+        });
+      }
+
+      var subtotal = cart.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
+      var shipping = cart.length > 0 ? shippingFee : 0;
+      document.getElementById('cart-subtotal').textContent = fmtPeso(subtotal);
+      document.getElementById('cart-shipping').textContent = fmtPeso(shipping);
+      document.getElementById('cart-total').textContent = fmtPeso(subtotal + shipping);
+    }
+
+    document.getElementById('cart-clear-btn')?.addEventListener('click', function () {
+      cart = [];
+      catalog.forEach(function (p) { p.stock = p.initialStock; });
+      renderCatalog();
+      renderCart();
+    });
+
+    renderCatalog();
+    renderCart();
+
+    /* 3. TaskManagementSystem.java */
+    var tasks = [];
+    var taskList = document.getElementById('task-list');
+    var taskCount = document.getElementById('task-count');
+    var taskFeedback = document.getElementById('task-feedback');
+
+    function renderTasks() {
+      if (!taskList || !taskCount) return;
+      taskList.replaceChildren();
+      taskCount.textContent = tasks.length + ' task/s';
+      if (tasks.length === 0) {
+        var li = document.createElement('li');
+        li.className = 'empty-note';
+        li.textContent = 'Nothing here yet. Add a task to start.';
+        taskList.appendChild(li);
+        return;
+      }
+      tasks.forEach(function (task, idx) {
+        var li = document.createElement('li');
+        li.className = 'item-row';
+        var info = document.createElement('div');
+        var title = document.createElement('strong');
+        title.textContent = (task.done ? '[DONE] ' : '[OPEN] ') + task.title;
+        if (task.done) title.style.textDecoration = 'line-through';
+        var meta = document.createElement('span');
+        meta.className = 'catalog-meta';
+        meta.textContent = task.owner + ' | ' + task.project + ' | ' + task.priority;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        var actions = document.createElement('div');
+        actions.className = 'inline-actions';
+        var doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'tiny-btn';
+        doneBtn.textContent = task.done ? 'Undo' : 'Done';
+        doneBtn.addEventListener('click', function () {
+          tasks[idx].done = !tasks[idx].done;
+          renderTasks();
+        });
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'tiny-btn';
+        rmBtn.textContent = 'Remove';
+        rmBtn.addEventListener('click', function () {
+          tasks.splice(idx, 1);
+          renderTasks();
+        });
+        actions.appendChild(doneBtn);
+        actions.appendChild(rmBtn);
+        li.appendChild(info);
+        li.appendChild(actions);
+        taskList.appendChild(li);
+      });
+    }
+
+    document.getElementById('task-add-btn')?.addEventListener('click', function () {
+      var title = (document.getElementById('task-title').value || '').trim();
+      var owner = (document.getElementById('task-owner').value || '').trim();
+      var project = (document.getElementById('task-project').value || '').trim();
+      var priority = document.getElementById('task-priority').value;
+      if (!title || !owner || !project) {
+        taskFeedback.textContent = '[!] Title, owner, and project are required.';
+        return;
+      }
+      taskFeedback.textContent = '[OK] Task added to the board.';
+      tasks.push({ title: title, owner: owner, project: project, priority: priority, done: false });
+      document.getElementById('task-title').value = '';
+      renderTasks();
+    });
+
+    /* 4. ContactManagementSystem.java */
+    var contacts = [];
+    var ctList = document.getElementById('ct-list');
+    var ctCount = document.getElementById('ct-count');
+    var ctFeedback = document.getElementById('ct-feedback');
+
+    function renderContacts() {
+      if (!ctList || !ctCount) return;
+      ctList.replaceChildren();
+      ctCount.textContent = contacts.length + ' contact/s';
+      if (contacts.length === 0) {
+        var li = document.createElement('li');
+        li.className = 'empty-note';
+        li.textContent = 'Contact book is empty.';
+        ctList.appendChild(li);
+        return;
+      }
+      contacts.forEach(function (c, idx) {
+        var li = document.createElement('li');
+        li.className = 'item-row';
+        var info = document.createElement('div');
+        var title = document.createElement('strong');
+        title.textContent = c.name + ' (' + c.age + ')';
+        var meta = document.createElement('span');
+        meta.className = 'catalog-meta';
+        meta.textContent = c.email + ' | ' + c.phone;
+        info.appendChild(title);
+        info.appendChild(meta);
+
+        var rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'tiny-btn';
+        rmBtn.textContent = 'Remove';
+        rmBtn.addEventListener('click', function () {
+          contacts.splice(idx, 1);
+          renderContacts();
+        });
+        li.appendChild(info);
+        li.appendChild(rmBtn);
+        ctList.appendChild(li);
+      });
+    }
+
+    document.getElementById('ct-add-btn')?.addEventListener('click', function () {
+      var name = (document.getElementById('ct-name').value || '').trim();
+      var age = parseInt(document.getElementById('ct-age').value, 10);
+      var email = (document.getElementById('ct-email').value || '').trim();
+      var phone = (document.getElementById('ct-phone').value || '').trim();
+      if (!name) { ctFeedback.textContent = '[!] Name cannot be empty.'; return; }
+      if (isNaN(age) || age < 1 || age > 120) { ctFeedback.textContent = '[!] Age must be 1 to 120.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { ctFeedback.textContent = '[!] Enter a valid email.'; return; }
+      if (phone.length < 7) { ctFeedback.textContent = '[!] Enter a valid phone number.'; return; }
+      ctFeedback.textContent = '[OK] Contact saved.';
+      contacts.push({ name: name, age: age, email: email, phone: phone });
+      document.getElementById('ct-name').value = '';
+      document.getElementById('ct-email').value = '';
+      document.getElementById('ct-phone').value = '';
+      renderContacts();
+    });
+
+    /* 5. QuizApplication.java */
+    var quizQuestionsEl = document.getElementById('quiz-questions');
+    var quizResultEl = document.getElementById('quiz-result');
+    var quizForm = document.getElementById('quiz-form');
+    var questions = data.questions || [];
+
+    function renderQuiz() {
+      if (!quizQuestionsEl) return;
+      quizQuestionsEl.replaceChildren();
+      questions.forEach(function (q) {
+        var fieldset = document.createElement('fieldset');
+        fieldset.className = 'quiz-card';
+        var legend = document.createElement('legend');
+        legend.textContent = '[' + q.id + '] ' + q.text;
+        fieldset.appendChild(legend);
+
+        var opts = document.createElement('div');
+        opts.className = 'quiz-opts';
+        q.choices.forEach(function (ch) {
+          var label = document.createElement('label');
+          label.className = 'quiz-opt';
+          var radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'q-' + q.id;
+          radio.value = ch.letter;
+          var span = document.createElement('span');
+          span.textContent = ch.letter + '. ' + ch.label;
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+        fieldset.appendChild(opts);
+        quizQuestionsEl.appendChild(fieldset);
+      });
+    }
+
+    renderQuiz();
+
+    quizForm?.addEventListener('submit', function (evt) {
+      evt.preventDefault();
+      var score = 0;
+      var lines = ['--- answers ---------------------------------------------'];
+      questions.forEach(function (q) {
+        var picked = quizForm.querySelector('input[name="q-' + q.id + '"]:checked');
+        if (!picked) {
+          lines.push('  [!] ' + q.id + '. No answer given.');
+        } else if (picked.value === q.correct) {
+          score += 1;
+          lines.push('  [OK] ' + q.id + '. Correct');
+        } else {
+          lines.push('  [!] ' + q.id + '. Wrong. The answer is ' + q.correct + '.');
+        }
+      });
+      lines.push('');
+      lines.push('  Score: ' + score + ' / ' + questions.length);
+      if (quizResultEl) {
+        quizResultEl.textContent = lines.join('\n');
+        quizResultEl.hidden = false;
+      }
+    });
+
+    document.getElementById('quiz-reset-btn')?.addEventListener('click', function () {
+      quizForm?.reset();
+      if (quizResultEl) {
+        quizResultEl.hidden = true;
+        quizResultEl.textContent = '';
+      }
+    });
+  })();
+</script>
+
+<style>
+  .playground-section {
+    margin-top: 44px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+
+  .playground-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .playground-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  .playground-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    min-height: 36px;
+  }
+
+  .source-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .workbench {
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .file-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    background: var(--code-bg);
+    scrollbar-width: none;
+  }
+
+  .file-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .file-tab {
+    flex: 0 0 auto;
+    padding: 11px 14px;
+    border: none;
+    border-right: 1px solid var(--border);
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .file-tab:hover {
+    color: var(--text);
+    background: var(--surface-elevated);
+  }
+
+  .file-tab[aria-selected='true'] {
+    color: var(--accent);
+    background: var(--surface);
+    border-bottom-color: var(--accent);
+  }
+
+  .workbench-body {
+    padding: 20px;
+  }
+
+  .panel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .panel-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mini-heading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 0 0 4px;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-row label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .form-row input,
+  .form-row select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .pg-btn {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .tiny-btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .tiny-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tiny-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 0;
+  }
+
+  .console-pane {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--code-bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-elevated);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .status-badge {
+    color: var(--status);
+    font-size: 11px;
+  }
+
+  .console-log {
+    margin: 0;
+    padding: 12px;
+    min-height: 220px;
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .catalog-list,
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .catalog-row,
+  .item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 13px;
+  }
+
+  .item-list {
+    padding: 12px;
+  }
+
+  .catalog-meta {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .inline-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .receipt-body {
+    padding: 12px;
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+
+  .receipt-line {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text);
+  }
+
+  .receipt-totals {
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .receipt-totals > div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .total-line {
+    color: var(--accent);
+    font-weight: 600;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .empty-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .pg-feedback {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent);
+    min-height: 18px;
+    margin: 0;
+  }
+
+  .quiz-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .quiz-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .quiz-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    background: var(--bg);
+    margin: 0;
+  }
+
+  .quiz-card legend {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 0 6px;
+  }
+
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .quiz-opt:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  @media (max-width: 760px) {
+    .panel-grid,
+    .quiz-opts,
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

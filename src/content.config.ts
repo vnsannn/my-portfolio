@@ -13,7 +13,7 @@ const projects = defineCollection({
       stack: z.array(z.string().min(1)).min(1).max(8),
       repoUrl: z.string().url().optional(),
       liveUrl: z.string().url().optional(),
-      terminalSample: z.string().optional(),
+      playground: z.enum(['java-suite', 'python-lab7']).optional(),
       featured: z.boolean().default(false),
       order: z.number().int().min(0).default(0),
       draft: z.boolean().default(false),

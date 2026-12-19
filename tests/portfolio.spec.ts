@@ -75,12 +75,9 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(visibleCards).toHaveCount(2);
   });
 
-  test('supports terminal output toggle and keyboard shortcuts safely', async ({ page }) => {
+  test('keeps homepage cards clean and supports keyboard shortcuts safely', async ({ page }) => {
     await page.goto('/#projects');
-    const oopCard = page.locator('.project-card').filter({ hasText: 'OOP Mini Systems' });
-    await oopCard.locator('.terminal-summary').click();
-    await expect(oopCard.locator('.terminal-code')).toBeVisible();
-    await expect(oopCard.locator('.terminal-code')).toContainText('Banking System');
+    await expect(page.locator('.project-card .terminal-preview')).toHaveCount(0);
 
     // Pressing 't' toggles theme outside inputs
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -92,6 +89,61 @@ test.describe('Portfolio UI and navigation flows', () => {
     // Typing 't' inside form input must NOT toggle theme
     await page.fill('#contact-name', 'test');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('runs Java mini-system interactive file-selector workbench', async ({ page }) => {
+    await page.goto('/projects/oop-mini-systems');
+    await expect(page.locator('.toc-list')).toContainText('Try It Yourself');
+
+    // BankingSystem.java
+    await page.fill('#bank-name', 'Vien');
+    await page.fill('#bank-number', '1001');
+    await page.fill('#bank-pin', '1234');
+    await page.fill('#bank-opening', '500');
+    await page.click('#bank-open-btn');
+    await expect(page.locator('#bank-log')).toContainText('Account opened for Vien');
+
+    await page.fill('#bank-amount', '250');
+    await page.click('#bank-deposit-btn');
+    await expect(page.locator('#bank-balance-pill')).toContainText('750.00');
+
+    await page.fill('#bank-amount', '9999');
+    await page.click('#bank-withdraw-btn');
+    await expect(page.locator('#bank-log')).toContainText('Insufficient balance');
+
+    // ShoppingCartSystem.java
+    await page.getByRole('tab', { name: 'ShoppingCartSystem.java' }).click();
+    await page.locator('.catalog-row').filter({ hasText: 'Ballpen' }).getByRole('button', { name: '+ Add' }).click();
+    await expect(page.locator('#cart-subtotal')).toContainText('PHP 12.50');
+
+    // QuizApplication.java
+    await page.getByRole('tab', { name: 'QuizApplication.java' }).click();
+    await page.locator('input[name="q-1"][value="A"]').check();
+    await page.getByRole('button', { name: 'Submit Answers' }).click();
+    await expect(page.locator('#quiz-result')).toContainText('Score: 1 / 5');
+  });
+
+  test('runs Python lab7 file-selector workbench and lock comparison', async ({ page }) => {
+    await page.goto('/projects/os-concurrency-lab');
+    await expect(page.locator('#rr-metrics')).toContainText('12.0');
+
+    await page.selectOption('#rr-quantum', '5');
+    await expect(page.locator('#rr-metrics')).toContainText('Quantum: q = 5');
+    await expect(page.locator('#rr-metrics')).toContainText('Average waiting time: 10.0');
+    await expect(page.locator('#rr-log')).toContainText("('P1', 5, 5)");
+
+    // Compare Locks tab
+    await page.getByRole('tab', { name: 'Compare Locks' }).click();
+    await page.getByRole('button', { name: 'Run Comparison' }).click();
+    await expect(page.locator('#cmp-body tr')).toHaveCount(3);
+    await expect(page.locator('#cmp-body')).toContainText('activity2.py');
+    await expect(page.locator('#cmp-body')).toContainText('activity3.py');
+    await expect(page.locator('#cmp-body')).toContainText('activity4.py');
+
+    // activity5.py Producer-Consumer buffer
+    await page.getByRole('tab', { name: 'activity5.py' }).click();
+    await page.getByRole('button', { name: 'Produce' }).click();
+    await expect(page.locator('#buffer-slots')).toContainText('item-0');
   });
 
   test('updates header scroll progress bar on scroll', async ({ page }) => {

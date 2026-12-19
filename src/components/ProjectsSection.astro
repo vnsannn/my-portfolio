@@ -66,27 +66,6 @@ const categories = ['All', 'Java OOP', 'Systems'] as const;
               <li class="tag-pill">{item}</li>
             ))}
           </ul>
-          {project.data.terminalSample && (
-            <details class="terminal-preview">
-              <summary class="terminal-summary">
-                <span>View Output</span>
-                <svg
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <polyline points="6 9 12 15 18 9"></polyline>
-                </svg>
-              </summary>
-              <pre class="terminal-code"><code>{project.data.terminalSample.trim()}</code></pre>
-            </details>
-          )}
           <a class="card-action" href={`/projects/${project.id}`}>
             <span>Read Case Study</span>
             <svg
@@ -240,57 +219,6 @@ const categories = ['All', 'Java OOP', 'Systems'] as const;
     list-style: none;
     margin: 0 0 20px;
     padding: 0;
-  }
-
-  .terminal-preview {
-    margin-bottom: 16px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--code-bg);
-    overflow: hidden;
-  }
-
-  .terminal-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    color: var(--text-muted);
-    cursor: pointer;
-    user-select: none;
-    list-style: none;
-    transition: color 0.15s ease, background-color 0.15s ease;
-  }
-
-  .terminal-summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .terminal-summary:hover {
-    color: var(--accent);
-    background: var(--surface-elevated);
-  }
-
-  .terminal-summary svg {
-    transition: transform 0.18s ease;
-  }
-
-  .terminal-preview[open] .terminal-summary svg {
-    transform: rotate(180deg);
-  }
-
-  .terminal-code {
-    margin: 0;
-    padding: 12px;
-    border-top: 1px solid var(--border);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    line-height: 1.55;
-    color: var(--text);
-    overflow-x: auto;
-    white-space: pre;
   }
 
   .card-action {
