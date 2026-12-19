@@ -20,19 +20,26 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('section.surface-notes')).toHaveCount(1);
     await expect(page.locator('section.surface-contact')).toHaveCount(1);
 
-    // 3-tier hero greeting hierarchy check
-    const sizes = await page.evaluate(() => {
-      const greeting = document.querySelector('.hero-greeting');
+    // Single-line hero greeting and Claude terracotta accent check
+    const heroCheck = await page.evaluate(() => {
       const name = document.querySelector('.hero-name');
       const subline = document.querySelector('.hero-subline');
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase();
       return {
-        greeting: greeting ? parseFloat(getComputedStyle(greeting).fontSize) : 0,
-        name: name ? parseFloat(getComputedStyle(name).fontSize) : 0,
-        subline: subline ? parseFloat(getComputedStyle(subline).fontSize) : 0,
+        nameText: name?.textContent?.trim() ?? '',
+        nameSize: name ? parseFloat(getComputedStyle(name).fontSize) : 0,
+        nameHeight: name ? name.getBoundingClientRect().height : 0,
+        sublineSize: subline ? parseFloat(getComputedStyle(subline).fontSize) : 0,
+        accent,
       };
     });
-    expect(sizes.name).toBeGreaterThan(sizes.subline);
-    expect(sizes.subline).toBeGreaterThan(sizes.greeting);
+    expect(heroCheck.nameText).toBe('Hi, I am Vien Calderon.');
+    expect(heroCheck.nameSize).toBeGreaterThan(heroCheck.sublineSize);
+    expect(heroCheck.nameHeight).toBeLessThanOrEqual(heroCheck.nameSize * 1.6);
+    expect(heroCheck.accent).toBe('#d97757');
+
+    // Live Bulacan clock check
+    await expect(page.locator('#bulacan-clock')).toContainText('PHT');
 
     // Full-screen section height check
     const projBox = await page.locator('section.surface-projects').boundingBox();
@@ -66,6 +73,25 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(visibleCards.first()).toContainText('OOP Mini Systems');
     await page.getByRole('button', { name: 'All' }).click();
     await expect(visibleCards).toHaveCount(2);
+  });
+
+  test('supports terminal output toggle and keyboard shortcuts safely', async ({ page }) => {
+    await page.goto('/#projects');
+    const oopCard = page.locator('.project-card').filter({ hasText: 'OOP Mini Systems' });
+    await oopCard.locator('.terminal-summary').click();
+    await expect(oopCard.locator('.terminal-code')).toBeVisible();
+    await expect(oopCard.locator('.terminal-code')).toContainText('Banking System');
+
+    // Pressing 't' toggles theme outside inputs
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.keyboard.press('t');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.keyboard.press('t');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+    // Typing 't' inside form input must NOT toggle theme
+    await page.fill('#contact-name', 'test');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   });
 
   test('updates header scroll progress bar on scroll', async ({ page }) => {

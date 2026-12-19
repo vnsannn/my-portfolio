@@ -12,15 +12,12 @@ import { siteProfile } from '../data/site';
         </div>
 
         <h1 id="hero-title" class="hero-title hero-enter delay-2">
-          <span class="hero-greeting">Hi, I am</span>
-          <span class="hero-name">{siteProfile.shortName}<span class="hero-dot">.</span></span>
-          <span class="hero-subline">
-            Building toward <span class="hero-accent">full-stack web dev</span>.
-          </span>
+          <span class="hero-name">Hi, I am <span class="hero-accent">{siteProfile.shortName}</span>.</span>
+          <span class="hero-subline">Building toward full-stack web dev.</span>
         </h1>
 
         <p class="hero-lead hero-enter delay-3">
-          {siteProfile.fullName} ({siteProfile.handle}) is a {siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I am strengthening my foundations in Java OOP, Python OS labs, and core web engineering with HTML, CSS, JavaScript, Astro, and Git.
+          I'm a 2nd-year BSIT student at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I'm sharpening my fundamentals in Java OOP, Python OS labs, and web engineering with HTML, CSS, JavaScript, Astro, and Git.
         </p>
 
         <div class="hero-ctas hero-enter delay-4">
@@ -70,7 +67,9 @@ import { siteProfile } from '../data/site';
       </div>
       <div class="meta-cell">
         <div class="meta-label">Location</div>
-        <div class="meta-value">{siteProfile.location} ({siteProfile.timezone})</div>
+        <div class="meta-value">
+          Bulacan, PH &middot; <span id="bulacan-clock" class="clock-text">PHT</span>
+        </div>
       </div>
       <div class="meta-cell">
         <div class="meta-label">Core Stack</div>
@@ -111,45 +110,39 @@ import { siteProfile } from '../data/site';
   .hero-title {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-bottom: 24px;
-    line-height: 1.08;
-  }
-
-  .hero-greeting {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(0.92rem, 1.25vw, 1.08rem);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--text-muted);
+    gap: 10px;
+    margin-bottom: 22px;
+    line-height: 1.1;
   }
 
   .hero-name {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-size: clamp(1.85rem, 3.65vw, 3.15rem);
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
     color: var(--text);
-  }
-
-  .hero-dot {
-    color: var(--accent);
+    white-space: nowrap;
   }
 
   .hero-subline {
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(1.3rem, 2.35vw, 1.85rem);
+    font-size: clamp(1.1rem, 1.85vw, 1.45rem);
     font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
     color: var(--text-muted);
-    margin-top: 4px;
   }
 
   .hero-accent {
     color: var(--accent);
-    font-weight: 600;
+  }
+
+  .clock-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
   }
 
   .hero-lead {
@@ -176,8 +169,8 @@ import { siteProfile } from '../data/site';
 
   .portrait-card {
     margin: 0;
-    padding: 12px;
-    border-radius: 14px;
+    padding: 10px;
+    border-radius: 8px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
   }
@@ -185,7 +178,7 @@ import { siteProfile } from '../data/site';
   .portrait-frame {
     aspect-ratio: 4 / 4.5;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--surface-elevated);
     border: 1px solid var(--border);
   }
@@ -219,7 +212,7 @@ import { siteProfile } from '../data/site';
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--surface);
     overflow: hidden;
   }
@@ -279,4 +272,33 @@ import { siteProfile } from '../data/site';
       border-bottom: none;
     }
   }
+  @media (max-width: 640px) {
+    .hero-name {
+      white-space: normal;
+    }
+  }
 </style>
+
+<script is:inline>
+  (function () {
+    var clockEl = document.getElementById('bulacan-clock');
+    if (!clockEl) return;
+
+    function updateClock() {
+      try {
+        var formatted = new Intl.DateTimeFormat('en-PH', {
+          timeZone: 'Asia/Manila',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        }).format(new Date());
+        clockEl.textContent = formatted + ' PHT';
+      } catch (e) {
+        clockEl.textContent = 'UTC+8';
+      }
+    }
+
+    updateClock();
+    window.setInterval(updateClock, 30000);
+  })();
+</script>

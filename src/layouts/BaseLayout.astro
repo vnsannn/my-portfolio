@@ -48,6 +48,7 @@ const {
     </script>
   </head>
   <body id="top">
+    <div class="paper-grain" aria-hidden="true"></div>
     <div class="pointer-glow" aria-hidden="true"></div>
     <Header />
     <main>
@@ -197,6 +198,50 @@ const {
             });
           }
         }
+
+        /* 5. Keyboard Shortcuts: 1-4 jump sections, T toggles theme */
+        var keyMap = {
+          '1': 'projects',
+          '2': 'journey',
+          '3': 'writing',
+          '4': 'contact',
+        };
+
+        document.addEventListener('keydown', function (evt) {
+          if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+          var target = evt.target;
+          if (target && target.tagName) {
+            var tag = target.tagName.toLowerCase();
+            if (
+              tag === 'input' ||
+              tag === 'textarea' ||
+              tag === 'select' ||
+              target.isContentEditable
+            ) {
+              return;
+            }
+          }
+
+          var key = evt.key.toLowerCase();
+          if (key === 't') {
+            var toggle = document.getElementById('theme-toggle');
+            if (toggle) toggle.click();
+            return;
+          }
+
+          var sectionId = keyMap[key];
+          if (sectionId) {
+            var el = document.getElementById(sectionId);
+            if (el) {
+              el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+              if (history && history.replaceState) {
+                history.replaceState(null, '', '#' + sectionId);
+              }
+            } else {
+              window.location.href = '/#' + sectionId;
+            }
+          }
+        });
       })();
     </script>
   </body>
