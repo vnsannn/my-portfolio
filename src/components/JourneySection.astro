@@ -1,6 +1,6 @@
 ---
 import { journeyItems, skillGroups } from '../data/site';
-import { ICON_PATHS } from '../lib/techIcons';
+import { ICON_SPECS } from '../lib/techIcons';
 ---
 
 <section id="journey" class="section-block section-screen surface-journey" aria-labelledby="journey-title">
@@ -41,36 +41,40 @@ import { ICON_PATHS } from '../lib/techIcons';
                   class="group-icon"
                   width="14"
                   height="14"
-                  viewBox="0 0 24 24"
+                  viewBox={(ICON_SPECS[group.icon] ?? ICON_SPECS.code).viewBox}
                   fill="none"
                   stroke="currentColor"
                   stroke-width="1.85"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
-                  set:html={ICON_PATHS[group.icon] ?? ICON_PATHS.code}
+                  set:html={(ICON_SPECS[group.icon] ?? ICON_SPECS.code).content}
                 />
                 <span>{group.category}</span>
               </h3>
               <ul class="stack-tags">
-                {group.items.map((skill) => (
-                  <li style={`--skill-color: ${skill.color};`}>
-                    <svg
-                      class="skill-icon"
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.85"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                      set:html={ICON_PATHS[skill.icon] ?? ICON_PATHS.code}
-                    />
-                    <span>{skill.name}</span>
-                  </li>
-                ))}
+                {group.items.map((skill) => {
+                  const spec = ICON_SPECS[skill.icon] ?? ICON_SPECS.code;
+                  return (
+                    <li style={`--skill-color: ${skill.color};`}>
+                      <svg
+                        class="skill-icon"
+                        width="15"
+                        height="15"
+                        viewBox={spec.viewBox}
+                        fill={spec.mode === 'stroke' ? 'none' : 'currentColor'}
+                        stroke={spec.mode === 'stroke' ? 'currentColor' : 'none'}
+                        stroke-width={spec.mode === 'stroke' ? '1.85' : undefined}
+                        stroke-linecap={spec.mode === 'stroke' ? 'round' : undefined}
+                        stroke-linejoin={spec.mode === 'stroke' ? 'round' : undefined}
+                        data-icon-mode={spec.mode}
+                        aria-hidden="true"
+                        set:html={spec.content}
+                      />
+                      <span>{skill.name}</span>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           ))}
@@ -218,6 +222,10 @@ import { ICON_PATHS } from '../lib/techIcons';
   .skill-icon {
     color: var(--skill-color, var(--accent));
     flex-shrink: 0;
+  }
+
+  .skill-icon[data-icon-mode='brand'] {
+    color: var(--text);
   }
 
   @media (max-width: 960px) {

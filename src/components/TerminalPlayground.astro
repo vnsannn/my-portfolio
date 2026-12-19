@@ -66,21 +66,24 @@ const payloadJson = JSON.stringify({
 
   <div class="terminal-shell">
     <div class="terminal-toolbar">
-      <div class="toolbar-left">
-        <label for="term-file-select" class="sr-only">Select source file</label>
-        <select id="term-file-select" class="file-select" aria-label="Select source file">
-          {programs.map((prog) => (
-            <option value={prog.id}>{prog.filename}</option>
-          ))}
-        </select>
-        <span id="term-summary" class="toolbar-summary">{defaultProgram.summary}</span>
+      <div class="toolbar-top">
+        <div class="toolbar-left">
+          <label for="term-file-select" class="sr-only">Select source file</label>
+          <select id="term-file-select" class="file-select" aria-label="Select source file">
+            {programs.map((prog) => (
+              <option value={prog.id}>{prog.filename}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="toolbar-actions">
+          <button type="button" class="btn-primary term-btn" id="term-run-btn">Run</button>
+          <button type="button" class="btn-secondary term-btn" id="term-stop-btn" disabled>Stop (EOF)</button>
+          <button type="button" class="btn-secondary term-btn" id="term-clear-btn">Clear</button>
+        </div>
       </div>
 
-      <div class="toolbar-actions">
-        <button type="button" class="btn-primary term-btn" id="term-run-btn">Run</button>
-        <button type="button" class="btn-secondary term-btn" id="term-stop-btn" disabled>Stop (EOF)</button>
-        <button type="button" class="btn-secondary term-btn" id="term-clear-btn">Clear</button>
-      </div>
+      <span id="term-summary" class="toolbar-summary">{defaultProgram.summary}</span>
     </div>
 
     <div class="terminal-status-bar">
@@ -984,18 +987,24 @@ const payloadJson = JSON.stringify({
   .terminal-toolbar {
     min-width: 0;
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
     padding: 12px 14px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
   }
 
-  .toolbar-left {
+  .toolbar-top {
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .toolbar-left {
+    display: flex;
     align-items: center;
     gap: 10px;
     min-width: 0;
@@ -1168,6 +1177,23 @@ const payloadJson = JSON.stringify({
   }
 
   @media (max-width: 640px) {
+    .toolbar-left {
+      width: 100%;
+    }
+
+    .file-select {
+      width: 100%;
+    }
+
+    .toolbar-actions {
+      width: 100%;
+    }
+
+    .toolbar-actions .term-btn {
+      flex: 1;
+      padding: 0 10px;
+    }
+
     .file-select,
     .term-btn,
     .source-link,

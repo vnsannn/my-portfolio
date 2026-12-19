@@ -529,6 +529,22 @@ import { siteProfile } from '../data/site';
     }
   }
 
+  @media (max-width: 640px) {
+    .form-footer {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .form-footer .btn-primary {
+      width: 100%;
+    }
+
+    .form-hint {
+      text-align: center;
+    }
+  }
+
   @media (max-width: 480px) {
     .email-row {
       flex-direction: column;
@@ -537,7 +553,7 @@ import { siteProfile } from '../data/site';
     }
 
     .copy-btn {
-      align-self: flex-start;
+      width: 100%;
     }
   }
 

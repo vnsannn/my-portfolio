@@ -159,7 +159,14 @@ const { posts } = Astro.props;
     }
 
     .post-action {
-      justify-self: start;
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .section-header > .btn-secondary {
+      width: 100%;
     }
   }
 </style>

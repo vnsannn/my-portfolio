@@ -13,17 +13,18 @@ const icon = getTechIcon(label);
   {icon && (
     <svg
       class="tag-icon"
-      width="13"
-      height="13"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.9"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      width="14"
+      height="14"
+      viewBox={icon.viewBox}
+      fill={icon.mode === 'stroke' ? 'none' : 'currentColor'}
+      stroke={icon.mode === 'stroke' ? 'currentColor' : 'none'}
+      stroke-width={icon.mode === 'stroke' ? '1.85' : undefined}
+      stroke-linecap={icon.mode === 'stroke' ? 'round' : undefined}
+      stroke-linejoin={icon.mode === 'stroke' ? 'round' : undefined}
+      data-icon-mode={icon.mode}
       aria-hidden="true"
-      style={`color: ${icon.color};`}
-      set:html={icon.path}
+      style={icon.color ? `color: ${icon.color};` : undefined}
+      set:html={icon.content}
     />
   )}
   <span>{label}</span>

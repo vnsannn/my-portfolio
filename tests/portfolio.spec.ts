@@ -21,8 +21,17 @@ test.describe('Portfolio UI and navigation flows', () => {
     expect(fbBox).not.toBeNull();
     expect(ghBox!.width).toBeGreaterThan(180);
     expect(fbBox!.y).toBeGreaterThan(ghBox!.y + ghBox!.height);
-    await expect(page.locator('.social-tiles .social-handle').first()).toBeVisible();
-    await expect(page.locator('.social-tiles .social-handle').first()).toContainText('@vnsannn');
+    await expect(page.locator('.social-tiles .social-handle').nth(0)).toBeVisible();
+    await expect(page.locator('.social-tiles .social-handle').nth(0)).toContainText('viennn.');
+    await expect(page.locator('.social-tiles .social-handle').nth(1)).toContainText('Vien Calderon II');
+
+    // Option B visitor-facing interactive highlights on homepage project cards
+    await expect(page.locator('#projects')).toContainText(
+      'Includes interactive browser CLI (5 Java apps)',
+    );
+    await expect(page.locator('#projects')).toContainText(
+      'Includes interactive CLI + sync comparison',
+    );
 
     // Desktop hero copy remains left-aligned
     const heroAlign = await page
@@ -40,10 +49,10 @@ test.describe('Portfolio UI and navigation flows', () => {
 
     // Tech icons appear only on Languages/Web & Styling/Tools pills, never concept tags
     await expect(
-      page.locator('#projects .tag-pill', { hasText: /^\s*Java\s*$/ }).locator('svg'),
+      page.locator('#projects .tag-pill', { hasText: /^\s*Java\s*$/ }).locator('svg[data-icon-mode="brand"]'),
     ).toHaveCount(1);
     await expect(
-      page.locator('#projects .tag-pill', { hasText: /^\s*Python\s*$/ }).locator('svg'),
+      page.locator('#projects .tag-pill', { hasText: /^\s*Python\s*$/ }).locator('svg[data-icon-mode="brand"]'),
     ).toHaveCount(1);
     for (const concept of ['OOP', 'CLI', 'Input Validation', 'multiprocessing', 'threading', 'OS Concepts']) {
       const pill = page.locator('#projects .tag-pill', {
@@ -53,13 +62,13 @@ test.describe('Portfolio UI and navigation flows', () => {
       await expect(pill.locator('svg')).toHaveCount(0);
     }
     await expect(
-      page.locator('#writing .tag-pill', { hasText: /^\s*python\s*$/i }).locator('svg'),
+      page.locator('#writing .tag-pill', { hasText: /^\s*python\s*$/i }).locator('svg[data-icon-mode="brand"]'),
     ).toHaveCount(1);
     await expect(
-      page.locator('#writing .tag-pill', { hasText: /^\s*html\s*$/i }).first().locator('svg'),
+      page.locator('#writing .tag-pill', { hasText: /^\s*html\s*$/i }).first().locator('svg[data-icon-mode="brand"]'),
     ).toHaveCount(1);
     await expect(
-      page.locator('#writing .tag-pill', { hasText: /^\s*css\s*$/i }).first().locator('svg'),
+      page.locator('#writing .tag-pill', { hasText: /^\s*css\s*$/i }).first().locator('svg[data-icon-mode="brand"]'),
     ).toHaveCount(1);
     for (const concept of ['os', 'concurrency', 'forms', 'accessibility']) {
       const pill = page.locator('#writing .tag-pill', {
@@ -184,6 +193,10 @@ test.describe('Portfolio UI and navigation flows', () => {
 
   test('runs Java mini-system CLI terminal with file dropdown', async ({ page }) => {
     await page.goto('/projects/oop-mini-systems');
+    await expect(page.locator('.case-sidebar')).toContainText('Interactive');
+    await expect(page.locator('.case-sidebar')).toContainText(
+      'Includes interactive browser CLI (5 Java apps)',
+    );
     await expect(page.locator('.toc-list')).toContainText('Try It Yourself');
     await expect(page.locator('#term-source-link')).toHaveAttribute(
       'href',
@@ -444,5 +457,56 @@ test.describe('Portfolio UI and navigation flows', () => {
     expect(tabMetrics.gh.height).toBeGreaterThanOrEqual(64);
     expect(Math.abs(tabMetrics.gh.y - tabMetrics.fb.y)).toBeLessThan(2);
     expect(tabMetrics.fb.x).toBeGreaterThan(tabMetrics.gh.x + tabMetrics.gh.width);
+  });
+
+  test('aligns responsive buttons and terminal toolbar cleanly on mobile (375px)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+
+    const metrics = await page.evaluate(() => {
+      const filterGroup = document.querySelector('.filter-group');
+      const filterPills = Array.from(document.querySelectorAll('.filter-pill'));
+      const readNote = document.querySelector('#writing .post-action');
+      const allNotes = document.querySelector('#writing .section-header > .btn-secondary');
+      const copyBtn = document.querySelector('#copy-email-btn');
+      const submitBtn = document.querySelector('#contact-submit');
+      return {
+        groupWidth: filterGroup ? filterGroup.getBoundingClientRect().width : 0,
+        pillWidths: filterPills.map((el) => el.getBoundingClientRect().width),
+        readNoteWidth: readNote ? readNote.getBoundingClientRect().width : 0,
+        allNotesWidth: allNotes ? allNotes.getBoundingClientRect().width : 0,
+        copyWidth: copyBtn ? copyBtn.getBoundingClientRect().width : 0,
+        submitWidth: submitBtn ? submitBtn.getBoundingClientRect().width : 0,
+      };
+    });
+    expect(metrics.groupWidth).toBeGreaterThan(300);
+    expect(metrics.pillWidths.reduce((a, b) => a + b, 0)).toBeGreaterThan(metrics.groupWidth - 24);
+    expect(metrics.readNoteWidth).toBeGreaterThan(260);
+    expect(metrics.allNotesWidth).toBeGreaterThan(300);
+    expect(metrics.copyWidth).toBeGreaterThan(240);
+    expect(metrics.submitWidth).toBeGreaterThan(260);
+
+    await page.goto('/projects/oop-mini-systems');
+    const termMetrics = await page.evaluate(() => {
+      const actions = document.querySelector('.toolbar-actions');
+      const run = document.querySelector('#term-run-btn');
+      const stop = document.querySelector('#term-stop-btn');
+      const clear = document.querySelector('#term-clear-btn');
+      return {
+        overflow: document.documentElement.scrollWidth <= window.innerWidth,
+        actionsWidth: actions ? actions.getBoundingClientRect().width : 0,
+        run: run ? run.getBoundingClientRect().toJSON() : null,
+        stop: stop ? stop.getBoundingClientRect().toJSON() : null,
+        clear: clear ? clear.getBoundingClientRect().toJSON() : null,
+      };
+    });
+    expect(termMetrics.overflow).toBe(true);
+    expect(Math.abs(termMetrics.run.y - termMetrics.stop.y)).toBeLessThan(2);
+    expect(Math.abs(termMetrics.stop.y - termMetrics.clear.y)).toBeLessThan(2);
+    expect(termMetrics.run.width + termMetrics.stop.width + termMetrics.clear.width).toBeGreaterThan(
+      termMetrics.actionsWidth - 24,
+    );
   });
 });
