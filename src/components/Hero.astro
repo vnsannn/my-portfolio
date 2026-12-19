@@ -2,24 +2,28 @@
 import { siteProfile } from '../data/site';
 ---
 
-<section class="hero section-block surface-hero" aria-labelledby="hero-title">
+<section class="hero section-block section-screen surface-hero" aria-labelledby="hero-title">
   <div class="site-container">
     <div class={siteProfile.avatarUrl ? 'hero-grid' : ''}>
       <div class="hero-copy">
-        <div class="status-pill">
+        <div class="status-pill hero-enter delay-1">
           <span class="status-dot" aria-hidden="true"></span>
           <span>{siteProfile.statusBadge}</span>
         </div>
 
-        <h1 id="hero-title">
-          Hi, I am <span class="hero-accent">{siteProfile.shortName}</span>. Building toward full-stack web dev.
+        <h1 id="hero-title" class="hero-title hero-enter delay-2">
+          <span class="hero-greeting">Hi, I am</span>
+          <span class="hero-name">{siteProfile.shortName}<span class="hero-dot">.</span></span>
+          <span class="hero-subline">
+            Building toward <span class="hero-accent">full-stack web dev</span>.
+          </span>
         </h1>
 
-        <p class="hero-lead">
+        <p class="hero-lead hero-enter delay-3">
           {siteProfile.fullName} ({siteProfile.handle}) is a {siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I am strengthening my foundations in Java OOP, Python OS labs, and core web engineering with HTML, CSS, JavaScript, Astro, and Git.
         </p>
 
-        <div class="hero-ctas">
+        <div class="hero-ctas hero-enter delay-4">
           <a href="#projects" class="btn-primary">
             <span>Explore Projects</span>
             <svg
@@ -42,7 +46,7 @@ import { siteProfile } from '../data/site';
       </div>
 
       {siteProfile.avatarUrl && (
-        <figure class="portrait-card">
+        <figure class="portrait-card interactive-card hero-enter delay-3">
           <div class="portrait-frame">
             <img
               src={siteProfile.avatarUrl}
@@ -59,7 +63,7 @@ import { siteProfile } from '../data/site';
       )}
     </div>
 
-    <div class="meta-bar" role="region" aria-label="Quick profile metadata">
+    <div class="meta-bar hero-enter delay-5" role="region" aria-label="Quick profile metadata">
       <div class="meta-cell">
         <div class="meta-label">Focus</div>
         <div class="meta-value">{siteProfile.focus}</div>
@@ -78,7 +82,7 @@ import { siteProfile } from '../data/site';
 
 <style>
   .hero {
-    padding: 84px 0 72px;
+    padding: 52px 0;
   }
 
   .status-pill {
@@ -101,17 +105,51 @@ import { siteProfile } from '../data/site';
     border-radius: 50%;
     background: var(--status);
     box-shadow: 0 0 0 4px var(--status-bg);
+    animation: statusPulse 2.4s ease-in-out infinite;
   }
 
-  .hero h1 {
-    font-size: clamp(2.35rem, 5.2vw, 3.95rem);
-    font-weight: 700;
-    max-width: 19ch;
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     margin-bottom: 24px;
+    line-height: 1.08;
+  }
+
+  .hero-greeting {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.92rem, 1.25vw, 1.08rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .hero-name {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    color: var(--text);
+  }
+
+  .hero-dot {
+    color: var(--accent);
+  }
+
+  .hero-subline {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.3rem, 2.35vw, 1.85rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text-muted);
+    margin-top: 4px;
   }
 
   .hero-accent {
     color: var(--accent);
+    font-weight: 600;
   }
 
   .hero-lead {

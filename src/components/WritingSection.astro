@@ -8,10 +8,10 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<section id="writing" class="section-block surface-notes" aria-labelledby="writing-title">
+<section id="writing" class="section-block section-screen surface-notes" aria-labelledby="writing-title">
   <span class="section-watermark" aria-hidden="true">03</span>
   <div class="site-container">
-    <div class="section-header">
+    <div class="section-header reveal">
       <div>
         <div class="section-eyebrow">03 / Technical Notes</div>
         <h2 class="section-title" id="writing-title">Learning in Public</h2>
@@ -22,7 +22,7 @@ const { posts } = Astro.props;
       <a href="/blog" class="btn-secondary">All Notes</a>
     </div>
 
-    <div class="posts-list">
+    <div class="posts-list reveal">
       {posts.map((post) => (
         <article class="post-row">
           <div class="post-meta">

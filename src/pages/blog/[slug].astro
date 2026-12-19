@@ -30,24 +30,27 @@ const { Content } = await render(post);
   description={post.data.excerpt}
 >
   <article class="post-page">
-    <div class="site-container">
-      <a href="/blog" class="back-link">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M19 12H5"></path>
-          <path d="m12 19-7-7 7-7"></path>
-        </svg>
-        <span>Back to Notes</span>
-      </a>
+    <div class="reading-container">
+      <div class="post-nav-row">
+        <a href="/#writing" class="back-link">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M19 12H5"></path>
+            <path d="m12 19-7-7 7-7"></path>
+          </svg>
+          <span>Back to Notes</span>
+        </a>
+        <a href="/blog" class="archive-link">All Notes</a>
+      </div>
 
       <header class="post-header">
         <div class="post-meta">
@@ -78,7 +81,17 @@ const { Content } = await render(post);
     padding: 56px 0 88px;
   }
 
-  .back-link {
+  .post-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .back-link,
+  .archive-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -86,10 +99,10 @@ const { Content } = await render(post);
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--text-muted);
-    margin-bottom: 24px;
   }
 
-  .back-link:hover {
+  .back-link:hover,
+  .archive-link:hover {
     color: var(--accent);
   }
 

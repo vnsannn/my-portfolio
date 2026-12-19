@@ -9,10 +9,10 @@ const { projects } = Astro.props;
 const categories = ['All', 'Java OOP', 'Systems'] as const;
 ---
 
-<section id="projects" class="section-block surface-projects" aria-labelledby="projects-title">
+<section id="projects" class="section-block section-screen surface-projects" aria-labelledby="projects-title">
   <span class="section-watermark" aria-hidden="true">01</span>
   <div class="site-container">
-    <div class="section-header">
+    <div class="section-header reveal">
       <div>
         <div class="section-eyebrow">01 / Selected Work</div>
         <h2 class="section-title" id="projects-title">Featured Projects</h2>
@@ -37,7 +37,7 @@ const categories = ['All', 'Java OOP', 'Systems'] as const;
 
     <div class="projects-grid">
       {projects.map((project) => (
-        <article class="project-card" data-category={project.data.category}>
+        <article class="project-card interactive-card reveal" data-category={project.data.category}>
           <div class="project-top">
             <span class="project-category">{project.data.category}</span>
             <span class="project-year">{project.data.year}</span>

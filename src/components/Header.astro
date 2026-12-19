@@ -11,10 +11,10 @@ import { siteProfile } from '../data/site';
 
     <nav aria-label="Primary navigation">
       <ul class="nav-links">
-        <li><a href="/#projects">Projects</a></li>
-        <li><a href="/#journey">Education</a></li>
-        <li><a href="/blog">Notes</a></li>
-        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/#projects" data-nav-section="projects">Projects</a></li>
+        <li><a href="/#journey" data-nav-section="journey">Education</a></li>
+        <li><a href="/#writing" data-nav-section="writing">Notes</a></li>
+        <li><a href="/#contact" data-nav-section="contact">Contact</a></li>
       </ul>
     </nav>
 
@@ -94,11 +94,14 @@ import { siteProfile } from '../data/site';
 
   <div class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
     <ul>
-      <li><a href="/#projects">Projects</a></li>
-      <li><a href="/#journey">Education</a></li>
-      <li><a href="/blog">Notes</a></li>
-      <li><a href="/#contact">Contact</a></li>
+      <li><a href="/#projects" data-nav-section="projects">Projects</a></li>
+      <li><a href="/#journey" data-nav-section="journey">Education</a></li>
+      <li><a href="/#writing" data-nav-section="writing">Notes</a></li>
+      <li><a href="/#contact" data-nav-section="contact">Contact</a></li>
     </ul>
+  </div>
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scroll-progress"></div>
   </div>
 </header>
 
@@ -167,9 +170,33 @@ import { siteProfile } from '../data/site';
     transition: color 0.15s ease, background-color 0.15s ease;
   }
 
-  .nav-links a:hover {
+  .nav-links a:hover,
+  .nav-links a.is-active {
     color: var(--text);
     background: var(--surface-elevated);
+  }
+
+  .nav-links a.is-active {
+    color: var(--accent);
+  }
+
+  .scroll-progress-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .scroll-progress-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
   }
 
   .header-actions {

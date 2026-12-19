@@ -17,7 +17,8 @@ interface Props {
 }
 
 const { project } = Astro.props;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 <BaseLayout
@@ -26,83 +27,119 @@ const { Content } = await render(project);
 >
   <article class="detail-page">
     <div class="site-container">
-      <a href="/#projects" class="back-link">
-        <svg
-          width="15"
-          height="15"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M19 12H5"></path>
-          <path d="m12 19-7-7 7-7"></path>
-        </svg>
-        <span>Back to Projects</span>
-      </a>
-
-      <header class="detail-header">
-        <div class="detail-meta">
-          <span class="meta-cat">{project.data.category}</span>
-          <span>&middot;</span>
-          <span>{project.data.year}</span>
-        </div>
-        <h1>{project.data.title}</h1>
-        <p class="detail-lead">{project.data.summary}</p>
-
-        <div class="metric-box">
-          <span>{project.data.metric}</span>
-        </div>
-
-        <ul class="tag-list" aria-label="Technologies used">
-          {project.data.stack.map((tech) => (
-            <li class="tag-pill">{tech}</li>
-          ))}
-        </ul>
-
-        <div class="detail-links">
-          {project.data.repoUrl && (
-            <a
-              href={project.data.repoUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              class="btn-primary"
+      <div class="case-study-layout">
+        <div class="case-main">
+          <a href="/#projects" class="back-link">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <span>View on GitHub</span>
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 17 17 7"></path>
-                <path d="M7 7h10v10"></path>
-              </svg>
-            </a>
-          )}
-          {project.data.liveUrl && (
-            <a
-              href={project.data.liveUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              class="btn-secondary"
-            >
-              <span>Live Demo</span>
-            </a>
-          )}
-        </div>
-      </header>
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            <span>Back to Projects</span>
+          </a>
 
-      <div class="prose-content">
-        <Content />
+          <header class="detail-header">
+            <div class="detail-meta">
+              <span class="meta-cat">{project.data.category}</span>
+              <span>&middot;</span>
+              <span>{project.data.year}</span>
+            </div>
+            <h1>{project.data.title}</h1>
+            <p class="detail-lead">{project.data.summary}</p>
+          </header>
+
+          <div class="prose-content">
+            <Content />
+          </div>
+        </div>
+
+        <aside class="case-sidebar" aria-label="Project details and table of contents">
+          <div class="sidebar-card interactive-card">
+            <h2 class="sidebar-heading">At a Glance</h2>
+            <dl class="glance-list">
+              <div>
+                <dt>Category</dt>
+                <dd>{project.data.category}</dd>
+              </div>
+              <div>
+                <dt>Year</dt>
+                <dd>{project.data.year}</dd>
+              </div>
+              <div>
+                <dt>Highlight</dt>
+                <dd class="glance-metric">{project.data.metric}</dd>
+              </div>
+            </dl>
+
+            <div class="sidebar-section">
+              <div class="sidebar-label">Stack</div>
+              <ul class="tag-list" aria-label="Technologies used">
+                {project.data.stack.map((tech) => (
+                  <li class="tag-pill">{tech}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="detail-links">
+              {project.data.repoUrl && (
+                <a
+                  href={project.data.repoUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="btn-primary sidebar-cta"
+                >
+                  <span>View on GitHub</span>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M7 17 17 7"></path>
+                    <path d="M7 7h10v10"></path>
+                  </svg>
+                </a>
+              )}
+              {project.data.liveUrl && (
+                <a
+                  href={project.data.liveUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="btn-secondary sidebar-cta"
+                >
+                  <span>Live Demo</span>
+                </a>
+              )}
+            </div>
+          </div>
+
+          {tocHeadings.length > 0 && (
+            <nav class="sidebar-card toc-card" aria-label="On this page">
+              <h2 class="sidebar-heading">On This Page</h2>
+              <ul class="toc-list">
+                {tocHeadings.map((heading) => (
+                  <li class={heading.depth === 3 ? 'toc-sub' : ''}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </aside>
       </div>
     </div>
   </article>
@@ -113,6 +150,13 @@ const { Content } = await render(project);
     padding: 56px 0 88px;
   }
 
+  .case-study-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 48px;
+    align-items: start;
+  }
+
   .back-link {
     display: inline-flex;
     align-items: center;
@@ -121,7 +165,7 @@ const { Content } = await render(project);
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--text-muted);
-    margin-bottom: 24px;
+    margin-bottom: 20px;
   }
 
   .back-link:hover {
@@ -129,8 +173,8 @@ const { Content } = await render(project);
   }
 
   .detail-header {
-    padding-bottom: 32px;
-    margin-bottom: 32px;
+    padding-bottom: 28px;
+    margin-bottom: 28px;
     border-bottom: 1px solid var(--border);
   }
 
@@ -151,42 +195,138 @@ const { Content } = await render(project);
   }
 
   .detail-header h1 {
-    font-size: clamp(2rem, 4vw, 3rem);
+    font-size: clamp(2rem, 3.8vw, 2.9rem);
     font-weight: 700;
     margin-bottom: 14px;
   }
 
   .detail-lead {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     color: var(--text-muted);
-    max-width: 64ch;
-    margin-bottom: 20px;
+    line-height: 1.65;
   }
 
-  .metric-box {
-    display: inline-flex;
-    padding: 8px 14px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+  .case-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .sidebar-card {
     background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .sidebar-heading {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 0 0 14px;
+  }
+
+  .glance-list {
+    margin: 0 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .glance-list dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .glance-list dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .glance-metric {
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
-    color: var(--status);
+    color: var(--status) !important;
+    font-weight: 500 !important;
+  }
+
+  .sidebar-section {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
     margin-bottom: 18px;
+  }
+
+  .sidebar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
   }
 
   .tag-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
     list-style: none;
-    margin: 0 0 24px;
+    margin: 0;
     padding: 0;
   }
 
   .detail-links {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-cta {
+    width: 100%;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .toc-list a {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+    background: var(--surface-elevated);
+  }
+
+  .toc-sub a {
+    padding-left: 18px;
+    font-size: 12.5px;
+  }
+
+  @media (max-width: 960px) {
+    .case-study-layout {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+
+    .case-sidebar {
+      position: static;
+    }
   }
 </style>

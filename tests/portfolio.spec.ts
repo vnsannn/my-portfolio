@@ -19,6 +19,27 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('section.surface-journey')).toHaveCount(1);
     await expect(page.locator('section.surface-notes')).toHaveCount(1);
     await expect(page.locator('section.surface-contact')).toHaveCount(1);
+
+    // 3-tier hero greeting hierarchy check
+    const sizes = await page.evaluate(() => {
+      const greeting = document.querySelector('.hero-greeting');
+      const name = document.querySelector('.hero-name');
+      const subline = document.querySelector('.hero-subline');
+      return {
+        greeting: greeting ? parseFloat(getComputedStyle(greeting).fontSize) : 0,
+        name: name ? parseFloat(getComputedStyle(name).fontSize) : 0,
+        subline: subline ? parseFloat(getComputedStyle(subline).fontSize) : 0,
+      };
+    });
+    expect(sizes.name).toBeGreaterThan(sizes.subline);
+    expect(sizes.subline).toBeGreaterThan(sizes.greeting);
+
+    // Full-screen section height check
+    const projBox = await page.locator('section.surface-projects').boundingBox();
+    const vp = page.viewportSize();
+    expect(projBox).not.toBeNull();
+    expect(vp).not.toBeNull();
+    expect(projBox!.height).toBeGreaterThanOrEqual(vp!.height - 75);
   });
 
   test('toggles dark and light theme and persists across reload', async ({ page }) => {
@@ -47,19 +68,45 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(visibleCards).toHaveCount(2);
   });
 
-  test('opens project case study and MDX blog note pages', async ({ page }) => {
+  test('updates header scroll progress bar on scroll', async ({ page }) => {
+    await page.goto('/');
+    const before = await page
+      .locator('#scroll-progress')
+      .evaluate((el) => getComputedStyle(el).transform);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(150);
+    const after = await page
+      .locator('#scroll-progress')
+      .evaluate((el) => getComputedStyle(el).transform);
+    expect(after).not.toBe(before);
+  });
+
+  test('opens hybrid case study, centered MDX note, and returns to scrollable homepage', async ({
+    page,
+  }) => {
     await page.goto('/projects/oop-mini-systems');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('OOP Mini Systems');
-    await expect(page.getByRole('link', { name: /View on GitHub/i })).toHaveAttribute(
+    await expect(page.locator('.case-sidebar')).toBeVisible();
+    await expect(page.locator('.case-sidebar').getByRole('link', { name: /View on GitHub/i })).toHaveAttribute(
       'href',
       'https://github.com/vnsannn/mini-system',
     );
+    await expect(page.locator('.toc-list a').first()).toBeVisible();
 
-    await page.goto('/blog/html-forms-without-hacks');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'HTML Forms Without Browser Hacks',
-    );
+    await page.goto('/#writing');
+    await page.locator('#writing .post-action').first().click();
+    await expect(page).toHaveURL(/\/blog\//);
+    const readerBox = await page.locator('.reading-container').first().boundingBox();
+    expect(readerBox).not.toBeNull();
+    expect(readerBox!.width).toBeLessThanOrEqual(780);
     await expect(page.locator('.prose-content pre').first()).toBeVisible();
+
+    await page.getByRole('link', { name: 'Back to Notes' }).click();
+    await expect(page).toHaveURL(/\/#writing$/);
+    const scrollable = await page.evaluate(
+      () => document.documentElement.scrollHeight > window.innerHeight,
+    );
+    expect(scrollable).toBe(true);
   });
 
   test('validates contact form inline and submits cleanly to /api/contact', async ({ page }) => {

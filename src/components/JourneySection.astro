@@ -2,10 +2,10 @@
 import { journeyItems, skillGroups } from '../data/site';
 ---
 
-<section id="journey" class="section-block surface-journey" aria-labelledby="journey-title">
+<section id="journey" class="section-block section-screen surface-journey" aria-labelledby="journey-title">
   <span class="section-watermark" aria-hidden="true">02</span>
   <div class="site-container">
-    <div class="section-header">
+    <div class="section-header reveal">
       <div class="section-eyebrow">02 / Background</div>
       <h2 class="section-title" id="journey-title">Education &amp; Learning Path</h2>
       <p class="section-subtitle">
@@ -18,7 +18,7 @@ import { journeyItems, skillGroups } from '../data/site';
         <h3 class="sub-heading">Timeline</h3>
         <ol class="timeline">
           {journeyItems.map((item) => (
-            <li class="timeline-item">
+            <li class="timeline-item reveal">
               <div class="timeline-date">
                 {item.period} &middot; {item.kind}
               </div>
@@ -34,7 +34,7 @@ import { journeyItems, skillGroups } from '../data/site';
         <h3 class="sub-heading">Tech Stack Matrix</h3>
         <div class="stack-matrix">
           {skillGroups.map((group) => (
-            <div class="stack-card">
+            <div class="stack-card interactive-card reveal">
               <h3>{group.category}</h3>
               <ul class="stack-tags">
                 {group.items.map((skill) => (
