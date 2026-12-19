@@ -13,6 +13,8 @@ export interface SiteProfile {
   linkedinUrl?: string;
   linkedinHandle?: string;
   resumeUrl?: string;
+  avatarUrl?: string;
+  avatarAlt?: string;
   focus: string;
   coreStackSummary: string;
 }

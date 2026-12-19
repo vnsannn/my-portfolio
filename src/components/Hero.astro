@@ -2,40 +2,61 @@
 import { siteProfile } from '../data/site';
 ---
 
-<section class="hero section-block" aria-labelledby="hero-title">
+<section class="hero section-block surface-hero" aria-labelledby="hero-title">
   <div class="site-container">
-    <div class="status-pill">
-      <span class="status-dot" aria-hidden="true"></span>
-      <span>{siteProfile.statusBadge}</span>
-    </div>
+    <div class={siteProfile.avatarUrl ? 'hero-grid' : ''}>
+      <div class="hero-copy">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>{siteProfile.statusBadge}</span>
+        </div>
 
-    <h1 id="hero-title">
-      Hi, I am <span class="hero-accent">{siteProfile.shortName}</span>. Building toward full-stack web dev.
-    </h1>
+        <h1 id="hero-title">
+          Hi, I am <span class="hero-accent">{siteProfile.shortName}</span>. Building toward full-stack web dev.
+        </h1>
 
-    <p class="hero-lead">
-      {siteProfile.fullName} ({siteProfile.handle}) is a {siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I am strengthening my foundations in Java OOP, Python OS labs, and core web engineering with HTML, CSS, JavaScript, Astro, and Git.
-    </p>
+        <p class="hero-lead">
+          {siteProfile.fullName} ({siteProfile.handle}) is a {siteProfile.roleTitle} at Dalubhasaang Politekniko ng Lungsod ng Baliwag. Right now I am strengthening my foundations in Java OOP, Python OS labs, and core web engineering with HTML, CSS, JavaScript, Astro, and Git.
+        </p>
 
-    <div class="hero-ctas">
-      <a href="#projects" class="btn-primary">
-        <span>Explore Projects</span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14"></path>
-          <path d="m12 5 7 7-7 7"></path>
-        </svg>
-      </a>
-      <a href="#contact" class="btn-secondary">Contact Me</a>
+        <div class="hero-ctas">
+          <a href="#projects" class="btn-primary">
+            <span>Explore Projects</span>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+          <a href="#contact" class="btn-secondary">Contact Me</a>
+        </div>
+      </div>
+
+      {siteProfile.avatarUrl && (
+        <figure class="portrait-card">
+          <div class="portrait-frame">
+            <img
+              src={siteProfile.avatarUrl}
+              alt={siteProfile.avatarAlt ?? siteProfile.fullName}
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="portrait-caption">
+            <span>{siteProfile.handle}</span>
+            <span class="caption-muted">Bulacan, PH</span>
+          </figcaption>
+        </figure>
+      )}
     </div>
 
     <div class="meta-bar" role="region" aria-label="Quick profile metadata">
@@ -101,11 +122,59 @@ import { siteProfile } from '../data/site';
     margin-bottom: 32px;
   }
 
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 310px);
+    gap: 48px;
+    align-items: center;
+    margin-bottom: 52px;
+  }
+
   .hero-ctas {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 52px;
+  }
+
+  .portrait-card {
+    margin: 0;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+  }
+
+  .portrait-frame {
+    aspect-ratio: 4 / 4.5;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+  }
+
+  .portrait-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 55% 18%;
+    transform: scale(1.16);
+    transform-origin: 55% 16%;
+  }
+
+  .portrait-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 4px 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .caption-muted {
+    color: var(--text-muted);
   }
 
   .meta-bar {
@@ -140,6 +209,18 @@ import { siteProfile } from '../data/site';
     font-size: 14px;
     font-weight: 600;
     color: var(--text);
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+
+    .portrait-card {
+      max-width: 280px;
+    }
   }
 
   @media (max-width: 760px) {

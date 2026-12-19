@@ -16,6 +16,8 @@ export const siteProfile: SiteProfile = {
   linkedinUrl: undefined,
   linkedinHandle: undefined,
   resumeUrl: undefined,
+  avatarUrl: '/images/vien-portrait.jpg',
+  avatarAlt: 'Portrait of Vien Fritzgerald Calderon',
   focus: 'Full-Stack Web & CS Fundamentals',
   coreStackSummary: 'Java, Python, JavaScript, Git',
 };

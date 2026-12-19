@@ -6,7 +6,7 @@ const projects = defineCollection({
   schema: z
     .object({
       title: z.string().min(2).max(120),
-      category: z.enum(['Java OOP', 'Systems', 'Web']),
+      category: z.enum(['Java OOP', 'Systems']),
       year: z.string().min(4).max(20),
       summary: z.string().min(10).max(300),
       metric: z.string().min(3).max(120),

@@ -8,6 +8,17 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('.status-pill')).toContainText('Still learning');
     await expect(page.getByRole('link', { name: /LinkedIn/i })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Resume/i })).toHaveCount(0);
+
+    const portrait = page.locator('img[src="/images/vien-portrait.jpg"]');
+    await expect(portrait).toBeVisible();
+    const naturalWidth = await portrait.evaluate((el: HTMLImageElement) => el.naturalWidth);
+    expect(naturalWidth).toBeGreaterThan(0);
+
+    await expect(page.locator('section.surface-hero')).toHaveCount(1);
+    await expect(page.locator('section.surface-projects')).toHaveCount(1);
+    await expect(page.locator('section.surface-journey')).toHaveCount(1);
+    await expect(page.locator('section.surface-notes')).toHaveCount(1);
+    await expect(page.locator('section.surface-contact')).toHaveCount(1);
   });
 
   test('toggles dark and light theme and persists across reload', async ({ page }) => {
@@ -24,12 +35,16 @@ test.describe('Portfolio UI and navigation flows', () => {
   test('filters project cards by category', async ({ page }) => {
     await page.goto('/');
     const visibleCards = page.locator('.project-card:visible');
-    await expect(visibleCards).toHaveCount(3);
+    await expect(visibleCards).toHaveCount(2);
+    await expect(page.getByRole('button', { name: 'Web' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Systems' }).click();
     await expect(visibleCards).toHaveCount(1);
     await expect(visibleCards.first()).toContainText('OS Concurrency & Scheduling Lab');
+    await page.getByRole('button', { name: 'Java OOP' }).click();
+    await expect(visibleCards).toHaveCount(1);
+    await expect(visibleCards.first()).toContainText('OOP Mini Systems');
     await page.getByRole('button', { name: 'All' }).click();
-    await expect(visibleCards).toHaveCount(3);
+    await expect(visibleCards).toHaveCount(2);
   });
 
   test('opens project case study and MDX blog note pages', async ({ page }) => {
