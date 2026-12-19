@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
 import TerminalPlayground from '../../components/TerminalPlayground.astro';
 import { getPublishedProjects, type ProjectEntry } from '../../lib/content';
 import { siteProfile } from '../../data/site';
@@ -93,7 +94,7 @@ if (project.data.playground) {
               <div class="sidebar-label">Stack</div>
               <ul class="tag-list" aria-label="Technologies used">
                 {project.data.stack.map((tech) => (
-                  <li class="tag-pill">{tech}</li>
+                  <TagPill label={tech} />
                 ))}
               </ul>
             </div>

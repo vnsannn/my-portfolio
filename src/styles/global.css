@@ -595,9 +595,51 @@ code, pre, .font-mono {
   font-weight: 600;
 }
 
+.mobile-fab-top {
+  display: none;
+}
+
 @media (max-width: 760px) {
   .section-block {
     padding: 48px 0;
+  }
+
+  .mobile-fab-top {
+    position: fixed;
+    right: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    color: var(--text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.92);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .mobile-fab-top.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+
+  .mobile-fab-top:hover,
+  .mobile-fab-top:active {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 }
 

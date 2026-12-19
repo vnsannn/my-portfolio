@@ -1,5 +1,6 @@
 ---
 import type { ProjectEntry } from '../lib/content';
+import TagPill from './TagPill.astro';
 
 interface Props {
   projects: ProjectEntry[];
@@ -63,7 +64,7 @@ const categories = ['All', 'Java OOP', 'Systems'] as const;
           </div>
           <ul class="tag-list" aria-label="Technologies used">
             {project.data.stack.map((item) => (
-              <li class="tag-pill">{item}</li>
+              <TagPill label={item} />
             ))}
           </ul>
           <a class="card-action" href={`/projects/${project.id}`}>

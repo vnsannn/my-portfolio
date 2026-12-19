@@ -1,5 +1,6 @@
 ---
 import { estimateReadingTime, formatIsoDate, type BlogEntry } from '../lib/content';
+import TagPill from './TagPill.astro';
 
 interface Props {
   posts: BlogEntry[];
@@ -36,7 +37,7 @@ const { posts } = Astro.props;
             <p class="post-excerpt">{post.data.excerpt}</p>
             <ul class="tag-list">
               {post.data.tags.map((tag) => (
-                <li class="tag-pill">{tag}</li>
+                <TagPill label={tag} />
               ))}
             </ul>
           </div>

@@ -85,6 +85,12 @@ const year = new Date().getFullYear();
     color: var(--accent);
   }
 
+  @media (max-width: 760px) {
+    .back-to-top {
+      display: none;
+    }
+  }
+
   @media (hover: none), (pointer: coarse) {
     .kbd-hint {
       display: none;

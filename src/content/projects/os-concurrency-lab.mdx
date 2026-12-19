@@ -55,7 +55,7 @@ Expected Value: 200000
 Final balance: 200000   # mutual exclusion enforced via blocking wait
 ```
 
-## Why `balance += 1` Looks Atomic in CPython
+## Discovery
 
 In `activity2.py`, I split the increment into an explicit read-modify-write with a switch-interval call instead of writing `balance += 1`:
 

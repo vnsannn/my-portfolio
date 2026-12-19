@@ -17,7 +17,7 @@ For our Operating Systems lab (`python-lab7`), we simulated six classic concurre
 2. **Test-and-Set (TS) Lock**: Prevents overlapping access, but waiting workers burn CPU cycles in a tight busy-wait loop.
 3. **Semaphores (`P` and `V` operations)**: Workers block cleanly while waiting instead of spinning on the CPU.
 
-## Why `balance += 1` Looks Atomic in CPython
+## Discovery
 
 While building `activity2.py`, I had to split the increment into an explicit read, switch-interval call, and write instead of `balance += 1`:
 

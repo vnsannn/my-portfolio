@@ -1,0 +1,42 @@
+---
+import { getTechIcon } from '../lib/techIcons';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const icon = getTechIcon(label);
+---
+
+<li class="tag-pill tag-pill-inline">
+  {icon && (
+    <svg
+      class="tag-icon"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      style={`color: ${icon.color};`}
+      set:html={icon.path}
+    />
+  )}
+  <span>{label}</span>
+</li>
+
+<style>
+  .tag-pill-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag-icon {
+    flex-shrink: 0;
+  }
+</style>

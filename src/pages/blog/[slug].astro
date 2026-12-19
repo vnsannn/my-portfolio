@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
 import {
   estimateReadingTime,
   formatIsoDate,
@@ -72,7 +73,7 @@ const { Content } = await render(post);
         <p class="post-lead">{post.data.excerpt}</p>
         <ul class="tag-list" aria-label="Post tags">
           {post.data.tags.map((tag) => (
-            <li class="tag-pill">{tag}</li>
+            <TagPill label={tag} />
           ))}
         </ul>
       </header>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import TagPill from '../../components/TagPill.astro';
 import { estimateReadingTime, formatIsoDate, getPublishedPosts } from '../../lib/content';
 import { siteProfile } from '../../data/site';
 
@@ -54,7 +55,7 @@ const posts = await getPublishedPosts();
               <p class="post-excerpt">{post.data.excerpt}</p>
               <ul class="tag-list">
                 {post.data.tags.map((tag) => (
-                  <li class="tag-pill">{tag}</li>
+                  <TagPill label={tag} />
                 ))}
               </ul>
             </div>

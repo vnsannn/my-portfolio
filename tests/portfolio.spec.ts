@@ -14,7 +14,11 @@ test.describe('Portfolio UI and navigation flows', () => {
       'https://www.facebook.com/vnsannn',
     );
 
-    // Square side-by-side social tiles with spacing
+    // Square side-by-side social tiles centered with spacing
+    const socialJustify = await page
+      .locator('.social-tiles')
+      .evaluate((el) => getComputedStyle(el).justifyContent);
+    expect(socialJustify).toBe('center');
     const ghBox = await page.getByRole('link', { name: /GitHub/i }).boundingBox();
     const fbBox = await page.getByRole('link', { name: /Facebook/i }).boundingBox();
     expect(ghBox).not.toBeNull();
@@ -24,8 +28,47 @@ test.describe('Portfolio UI and navigation flows', () => {
     expect(Math.abs(ghBox!.y - fbBox!.y)).toBeLessThan(2);
     expect(fbBox!.x).toBeGreaterThan(ghBox!.x + ghBox!.width);
 
-    // Colored SVG icons inside all 15 stack matrix badges
+    // Colored SVG icons inside all 15 stack matrix badges with uniform 1px border
     await expect(page.locator('#journey .stack-tags li svg')).toHaveCount(15);
+    const borderLeftWidth = await page
+      .locator('#journey .stack-tags li')
+      .first()
+      .evaluate((el) => getComputedStyle(el).borderLeftWidth);
+    expect(borderLeftWidth).toBe('1px');
+
+    // Tech icons appear only on Languages/Web & Styling/Tools pills, never concept tags
+    await expect(
+      page.locator('#projects .tag-pill', { hasText: /^\s*Java\s*$/ }).locator('svg'),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('#projects .tag-pill', { hasText: /^\s*Python\s*$/ }).locator('svg'),
+    ).toHaveCount(1);
+    for (const concept of ['OOP', 'CLI', 'Input Validation', 'multiprocessing', 'threading', 'OS Concepts']) {
+      const pill = page.locator('#projects .tag-pill', {
+        hasText: new RegExp(`^\\s*${concept}\\s*$`),
+      });
+      await expect(pill).toHaveCount(1);
+      await expect(pill.locator('svg')).toHaveCount(0);
+    }
+    await expect(
+      page.locator('#writing .tag-pill', { hasText: /^\s*python\s*$/i }).locator('svg'),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('#writing .tag-pill', { hasText: /^\s*html\s*$/i }).first().locator('svg'),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('#writing .tag-pill', { hasText: /^\s*css\s*$/i }).first().locator('svg'),
+    ).toHaveCount(1);
+    for (const concept of ['os', 'concurrency', 'forms', 'accessibility']) {
+      const pill = page.locator('#writing .tag-pill', {
+        hasText: new RegExp(`^\\s*${concept}\\s*$`),
+      });
+      await expect(pill).toHaveCount(1);
+      await expect(pill.locator('svg')).toHaveCount(0);
+    }
+    // Mobile floating back-to-top FAB is hidden on desktop
+    await expect(page.locator('#mobile-back-to-top')).toBeHidden();
+    await expect(page.locator('.site-footer .back-to-top')).toBeVisible();
 
     const portrait = page.locator('img[src="/images/vien-portrait.jpg"]');
     await expect(portrait).toBeVisible();
@@ -181,9 +224,7 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('.prose-content')).toContainText('Synchronization Comparison');
     await expect(page.locator('.prose-content table')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Verification' })).toHaveCount(0);
-    await expect(page.locator('.prose-content')).toContainText(
-      'Why balance += 1 Looks Atomic in CPython',
-    );
+    await expect(page.getByRole('heading', { name: 'Discovery' })).toBeVisible();
     const termWrap = await page
       .locator('#term-output')
       .evaluate((el) => getComputedStyle(el).whiteSpace);
@@ -243,6 +284,10 @@ test.describe('Portfolio UI and navigation flows', () => {
       () => document.documentElement.scrollHeight > window.innerHeight,
     );
     expect(scrollable).toBe(true);
+
+    // Blog note for OS concurrency lab uses Discovery heading
+    await page.goto('/blog/busy-waiting-vs-semaphores-python');
+    await expect(page.getByRole('heading', { name: 'Discovery' })).toBeVisible();
   });
 
   test('validates contact form inline and submits cleanly to /api/contact', async ({ page }) => {
@@ -300,6 +345,18 @@ test.describe('Portfolio UI and navigation flows', () => {
     expect(progAfter!.y).toBeCloseTo(progBefore!.y, 0);
     await page.keyboard.press('Escape');
     await expect(page.locator('#mobile-nav')).not.toHaveClass(/is-open/);
+
+    // Mobile inline footer Back to Top hidden; circular FAB reveals only at bottom
+    await expect(page.locator('.site-footer .back-to-top')).toBeHidden();
+    await expect(page.locator('#mobile-back-to-top')).not.toHaveClass(/is-visible/);
+    const fabRadius = await page
+      .locator('#mobile-back-to-top')
+      .evaluate((el) => getComputedStyle(el).borderRadius);
+    expect(fabRadius).toBe('50%');
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(200);
+    await expect(page.locator('#mobile-back-to-top')).toHaveClass(/is-visible/);
+    await page.evaluate(() => window.scrollTo(0, 0));
 
     // Mobile 375x812 case study order, collapsed TOC, touch targets, and terminal running state
     await page.goto('/projects/oop-mini-systems');
