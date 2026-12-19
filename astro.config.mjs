@@ -4,6 +4,7 @@ import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  site: 'https://vnsannn-portfolio.vercel.app',
   output: 'static',
   adapter: vercel(),
   integrations: [mdx()],
