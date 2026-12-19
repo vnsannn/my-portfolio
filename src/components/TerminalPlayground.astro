@@ -89,7 +89,10 @@ const payloadJson = JSON.stringify({
         <span></span>
         <span></span>
       </span>
-      <span id="term-cmd-preview" class="term-cmd">$ {defaultProgram.command}</span>
+      <span id="term-cmd-preview" class="term-cmd">
+        <span class="cmd-full">$ {defaultProgram.command}</span>
+        <span class="cmd-short">$ {defaultProgram.filename}</span>
+      </span>
       <span id="term-state-badge" class="term-state">idle</span>
     </div>
 
@@ -148,7 +151,12 @@ const payloadJson = JSON.stringify({
       if (!meta) return;
       if (summaryEl) summaryEl.textContent = meta.summary;
       if (sourceLink) sourceLink.href = repoBase + meta.sourcePath;
-      if (cmdPreview) cmdPreview.textContent = '$ ' + meta.command;
+      if (cmdPreview) {
+        var fullEl = cmdPreview.querySelector('.cmd-full');
+        var shortEl = cmdPreview.querySelector('.cmd-short');
+        if (fullEl) fullEl.textContent = '$ ' + meta.command;
+        if (shortEl) shortEl.textContent = '$ ' + meta.filename;
+      }
     }
 
     function setRunningState(running) {
@@ -717,9 +725,9 @@ const payloadJson = JSON.stringify({
     /* ---------------- PYTHON LAB 7 RUNNERS ---------------- */
     function printActivity1() {
       var parent = randInt(4100, 9500);
-      println('============================================================');
-      println('Activity 1: Process Creation and Termination');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 1: Process Creation');
+      println('------------------------------------------');
       println('Parent PID = ' + parent);
       for (var i = 1; i <= 3; i++) println('Child ' + i + ' started. PID = ' + (parent + randInt(40, 400) * i));
       for (var j = 1; j <= 3; j++) println('Child ' + j + ' finished.');
@@ -728,49 +736,40 @@ const payloadJson = JSON.stringify({
 
     function printActivity2() {
       println('');
-      println('============================================================');
-      println('Activity 2: Simulating a Race Condition (Critical Region Problem)');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 2: Race Condition');
+      println('------------------------------------------');
       for (var i = 1; i <= 3; i++) {
         var lost = i === 1 ? 0 : randInt(12000, 38000);
-        println('Test: ' + i);
-        println('Expected Value: 200000');
-        println('Final balance: ' + (200000 - lost));
-        println('');
+        println('Test ' + i + ': Exp 200000 | Final ' + (200000 - lost));
       }
     }
 
     function printActivity3() {
       println('');
-      println('============================================================');
-      println('Activity 3: Implementing a Test-and-Set (TS) Lock');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 3: Test-and-Set Lock');
+      println('------------------------------------------');
       for (var i = 1; i <= 3; i++) {
-        println('Test: ' + i);
-        println('Expected Value: 200000');
-        println('Final balance: 200000  (busy-wait spins: ' + randInt(160000, 240000).toLocaleString() + ')');
-        println('');
+        println('Test ' + i + ': Final 200000 | Spins ' + randInt(160000, 240000).toLocaleString());
       }
     }
 
     function printActivity4() {
       println('');
-      println('============================================================');
-      println('Activity 4: Mutual Exclusion using Semaphores (P and V Operations)');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 4: Semaphore (P/V)');
+      println('------------------------------------------');
       for (var i = 1; i <= 3; i++) {
-        println('Test: ' + i);
-        println('Expected Value: 200000');
-        println('Final balance: 200000  (busy-wait spins: 0)');
-        println('');
+        println('Test ' + i + ': Final 200000 | Spins 0');
       }
     }
 
     function printActivity5() {
       println('');
-      println('============================================================');
-      println('Activity 5: Producer-Consumer Simulation (Bonus)');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 5: Producer-Consumer');
+      println('------------------------------------------');
       var sample = [
         "Produced: item-0 | Buffer: ['item-0']",
         'Consumed: item-0 | Buffer: []',
@@ -804,9 +803,9 @@ const payloadJson = JSON.stringify({
         else finish[pid] = elapsed;
       }
       println('');
-      println('============================================================');
-      println('Activity 6: Simple Round-Robin Scheduler Simulation (q=' + quantum + ')');
-      println('============================================================');
+      println('------------------------------------------');
+      println('Activity 6: Round-Robin (q=' + quantum + ')');
+      println('------------------------------------------');
       println('Execution order (pid, ran_for, time_now):');
       order.forEach(println);
       println('');
@@ -1088,20 +1087,24 @@ const payloadJson = JSON.stringify({
     padding: 0;
   }
 
+  .cmd-short {
+    display: none;
+  }
+
   .terminal-output {
     flex: 1;
     min-height: 0;
     margin: 0;
     padding: 16px;
     overflow-y: auto;
+    overflow-x: auto;
     scrollbar-width: none;
     -ms-overflow-style: none;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12.5px;
     line-height: 1.6;
     color: var(--text);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    white-space: pre;
   }
 
   .terminal-output::-webkit-scrollbar {
@@ -1163,7 +1166,35 @@ const payloadJson = JSON.stringify({
     color: var(--accent);
   }
 
+  @media (max-width: 640px) {
+    .file-select,
+    .term-btn,
+    .source-link,
+    .term-input,
+    .enter-btn {
+      min-height: 44px;
+    }
+
+    .terminal-screen {
+      height: 260px;
+    }
+  }
+
   @media (max-width: 520px) {
+    .term-dots,
+    .cmd-full {
+      display: none;
+    }
+
+    .cmd-short {
+      display: inline;
+    }
+
+    .terminal-output {
+      font-size: 11.5px;
+      padding: 12px;
+    }
+
     .term-prompt {
       flex-basis: 100%;
       white-space: normal;

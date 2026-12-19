@@ -37,9 +37,13 @@ test.describe('Portfolio UI and navigation flows', () => {
     await expect(page.locator('section.surface-notes')).toHaveCount(1);
     await expect(page.locator('section.surface-contact')).toHaveCount(1);
 
-    // Watermark numerals alternate right / left / right / left
+    // Watermark numerals alternate top-right / top-left / top-right / top-left
     await expect(page.locator('#journey .section-watermark')).toHaveClass(/watermark-left/);
     await expect(page.locator('#contact .section-watermark')).toHaveClass(/watermark-left/);
+    const journeyTop = await page
+      .locator('#journey .section-watermark')
+      .evaluate((el) => getComputedStyle(el).top);
+    expect(journeyTop).toBe('28px');
 
     // Single-line hero greeting and Claude terracotta accent check
     const heroCheck = await page.evaluate(() => {
@@ -255,9 +259,37 @@ test.describe('Portfolio UI and navigation flows', () => {
       /is-active/,
     );
 
-    // Mobile 375x812 terminal running state must not overflow horizontally
+    // Mobile 375x812: overlay hamburger menu must not shift content or progress bar
     await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    const headerBefore = await page.locator('.site-header').boundingBox();
+    const mainBefore = await page.locator('main').boundingBox();
+    const progBefore = await page.locator('#scroll-progress').boundingBox();
+    await page.click('#menu-toggle');
+    await expect(page.locator('#mobile-nav')).toHaveClass(/is-open/);
+    await expect(page.locator('#icon-close')).toBeVisible();
+    const headerAfter = await page.locator('.site-header').boundingBox();
+    const mainAfter = await page.locator('main').boundingBox();
+    const progAfter = await page.locator('#scroll-progress').boundingBox();
+    expect(headerAfter!.height).toBeCloseTo(headerBefore!.height, 0);
+    expect(mainAfter!.y).toBeCloseTo(mainBefore!.y, 0);
+    expect(progAfter!.y).toBeCloseTo(progBefore!.y, 0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#mobile-nav')).not.toHaveClass(/is-open/);
+
+    // Mobile 375x812 case study order, collapsed TOC, touch targets, and terminal running state
     await page.goto('/projects/oop-mini-systems');
+    const hdrBox = await page.locator('.detail-header').boundingBox();
+    const sideBox = await page.locator('.case-sidebar').boundingBox();
+    const proseBox = await page.locator('.prose-content').boundingBox();
+    expect(sideBox!.y).toBeGreaterThan(hdrBox!.y);
+    expect(sideBox!.y).toBeLessThan(proseBox!.y);
+    const tocOpen = await page.locator('#toc-details').evaluate((el: HTMLDetailsElement) => el.open);
+    expect(tocOpen).toBe(false);
+
+    const runBox = await page.locator('#term-run-btn').boundingBox();
+    expect(runBox!.height).toBeGreaterThanOrEqual(42);
+
     await page.click('#term-run-btn');
     await expect(page.locator('#term-input-form')).toBeVisible();
 
@@ -271,6 +303,17 @@ test.describe('Portfolio UI and navigation flows', () => {
       .locator('#term-input-form button[type="submit"]')
       .boundingBox();
     expect(enterBtnBox).not.toBeNull();
+    expect(enterBtnBox!.height).toBeGreaterThanOrEqual(42);
     expect(enterBtnBox!.x + enterBtnBox!.width).toBeLessThanOrEqual(375);
+
+    // Mobile OS lab shows concise non-truncated filename in terminal status bar
+    await page.goto('/projects/os-concurrency-lab');
+    await expect(page.locator('.cmd-short')).toBeVisible();
+    await expect(page.locator('.cmd-short')).toContainText('main.py');
+    const labOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(labOverflow.scrollWidth).toBeLessThanOrEqual(labOverflow.innerWidth);
   });
 });

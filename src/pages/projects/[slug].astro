@@ -41,7 +41,7 @@ if (project.data.playground) {
   <article class="detail-page">
     <div class="site-container">
       <div class="case-study-layout">
-        <div class="case-main">
+        <div class="case-header">
           <a href="/#projects" class="back-link">
             <svg
               width="15"
@@ -69,14 +69,6 @@ if (project.data.playground) {
             <h1>{project.data.title}</h1>
             <p class="detail-lead">{project.data.summary}</p>
           </header>
-
-          <div class="prose-content">
-            <Content />
-          </div>
-
-          {project.data.playground && (
-            <TerminalPlayground suite={project.data.playground} />
-          )}
         </div>
 
         <aside class="case-sidebar" aria-label="Project details and table of contents">
@@ -145,22 +137,59 @@ if (project.data.playground) {
           </div>
 
           {tocHeadings.length > 0 && (
-            <nav class="sidebar-card toc-card" aria-label="On this page">
-              <h2 class="sidebar-heading">On This Page</h2>
-              <ul class="toc-list">
-                {tocHeadings.map((heading) => (
-                  <li class={heading.depth === 3 ? 'toc-sub' : ''}>
-                    <a href={`#${heading.slug}`}>{heading.text}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <details class="sidebar-card toc-card" id="toc-details" open>
+              <summary class="sidebar-heading toc-summary">
+                <span>On This Page</span>
+                <svg
+                  class="toc-chevron"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </summary>
+              <nav aria-label="On this page">
+                <ul class="toc-list">
+                  {tocHeadings.map((heading) => (
+                    <li class={heading.depth === 3 ? 'toc-sub' : ''}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </details>
           )}
         </aside>
+
+        <div class="case-body">
+          <div class="prose-content">
+            <Content />
+          </div>
+
+          {project.data.playground && (
+            <TerminalPlayground suite={project.data.playground} />
+          )}
+        </div>
       </div>
     </div>
   </article>
 </BaseLayout>
+
+<script is:inline>
+  (function () {
+    var toc = document.getElementById('toc-details');
+    if (toc && window.innerWidth <= 960) {
+      toc.removeAttribute('open');
+    }
+  })();
+</script>
 
 <style>
   .detail-page {
@@ -170,11 +199,20 @@ if (project.data.playground) {
   .case-study-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 310px;
-    gap: 48px;
+    grid-template-areas:
+      'header sidebar'
+      'body sidebar';
+    gap: 0 48px;
     align-items: start;
   }
 
-  .case-main {
+  .case-header {
+    grid-area: header;
+    min-width: 0;
+  }
+
+  .case-body {
+    grid-area: body;
     min-width: 0;
   }
 
@@ -216,7 +254,7 @@ if (project.data.playground) {
   }
 
   .detail-header h1 {
-    font-size: clamp(2rem, 3.8vw, 2.9rem);
+    font-size: clamp(1.9rem, 3.8vw, 2.9rem);
     font-weight: 700;
     margin-bottom: 14px;
   }
@@ -228,6 +266,8 @@ if (project.data.playground) {
   }
 
   .case-sidebar {
+    grid-area: sidebar;
+    min-width: 0;
     position: sticky;
     top: calc(var(--header-height) + 24px);
     max-height: calc(100vh - var(--header-height) - 36px);
@@ -258,6 +298,36 @@ if (project.data.playground) {
     letter-spacing: 0.08em;
     color: var(--text-muted);
     margin: 0 0 14px;
+  }
+
+  .toc-card {
+    padding: 16px 20px;
+  }
+
+  .toc-summary {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .toc-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .toc-chevron {
+    transition: transform 0.18s ease;
+  }
+
+  .toc-card[open] .toc-summary {
+    margin-bottom: 12px;
+  }
+
+  .toc-card[open] .toc-chevron {
+    transform: rotate(180deg);
   }
 
   .glance-list {
@@ -349,13 +419,47 @@ if (project.data.playground) {
   }
 
   @media (max-width: 960px) {
+    .detail-page {
+      padding: 36px 0 64px;
+    }
+
     .case-study-layout {
-      grid-template-columns: 1fr;
-      gap: 32px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        'header'
+        'sidebar'
+        'body';
+      gap: 24px;
+    }
+
+    .detail-header {
+      margin-bottom: 0;
+      padding-bottom: 20px;
     }
 
     .case-sidebar {
       position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .toc-summary {
+      min-height: 44px;
+    }
+
+    .toc-card {
+      padding: 6px 20px;
+    }
+
+    .toc-card[open] {
+      padding-bottom: 14px;
+    }
+
+    .toc-list a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px;
     }
   }
 </style>

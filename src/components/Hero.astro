@@ -276,26 +276,27 @@ import { siteProfile } from '../data/site';
   }
 
   @media (max-width: 860px) {
+    .hero {
+      padding: 36px 0 44px;
+    }
+
     .hero-grid {
       grid-template-columns: 1fr;
-      gap: 32px;
-      margin-bottom: 40px;
+      gap: 24px;
+      margin-bottom: 32px;
     }
 
     .portrait-blob-wrap {
-      align-items: flex-start;
+      align-items: center;
+      margin: 0 auto;
     }
 
     .portrait-blob-stage {
-      max-width: 260px;
+      max-width: 240px;
     }
   }
 
   @media (max-width: 760px) {
-    .hero {
-      padding: 56px 0 48px;
-    }
-
     .meta-bar {
       grid-template-columns: 1fr;
     }
@@ -309,9 +310,14 @@ import { siteProfile } from '../data/site';
       border-bottom: none;
     }
   }
+
   @media (max-width: 640px) {
     .hero-name {
       white-space: normal;
+    }
+
+    .portrait-blob-stage {
+      max-width: 204px;
     }
   }
 </style>
