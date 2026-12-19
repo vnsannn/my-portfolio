@@ -17,6 +17,12 @@ const {
   prevUrl,
   nextUrl,
 } = Astro.props;
+
+const ogImageUrl = siteProfile.avatarUrl
+  ? Astro.site
+    ? new URL(siteProfile.avatarUrl, Astro.site).toString()
+    : siteProfile.avatarUrl
+  : undefined;
 ---
 
 <!doctype html>
@@ -30,7 +36,7 @@ const {
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    {siteProfile.avatarUrl && <meta property="og:image" content={siteProfile.avatarUrl} />}
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
