@@ -17,6 +17,15 @@ interface ResendConfig {
   toEmail: string;
 }
 
+function formatSenderDisplayName(rawName: string): string {
+  const cleaned = rawName
+    .replace(/[\r\n<>\\"(),;:@[\]]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 60);
+  return cleaned || 'My Portfolio';
+}
+
 export class ResendMailRepository implements MailRepository {
   private readonly config: ResendConfig;
 
@@ -28,7 +37,7 @@ export class ResendMailRepository implements MailRepository {
     const rendered = buildContactEmail(email);
     const fromHeader = this.config.fromEmail.includes('<')
       ? this.config.fromEmail
-      : `vnsannn Portfolio <${this.config.fromEmail}>`;
+      : `${formatSenderDisplayName(email.name)} <${this.config.fromEmail}>`;
 
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
