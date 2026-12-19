@@ -99,25 +99,6 @@ export function buildContactEmail(input: ContactEmailInput): RenderedContactEmai
             </tr>
             <tr>
               <td style="padding:22px 28px;">
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:20px;border:1px solid #E5E2D9;border-radius:8px;background-color:#FAF9F5;">
-                  <tr>
-                    <td style="padding:10px 14px;width:84px;border-bottom:1px solid #E5E2D9;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#5C5952;">
-                      Sender
-                    </td>
-                    <td style="padding:10px 14px;border-bottom:1px solid #E5E2D9;font-size:14px;font-weight:600;color:#1A1918;">
-                      ${safeName}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding:10px 14px;width:84px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#5C5952;">
-                      Email
-                    </td>
-                    <td style="padding:10px 14px;font-size:14px;color:#C15F3C;">
-                      <a href="mailto:${safeEmail}" style="color:#C15F3C;text-decoration:none;font-weight:500;">${safeEmail}</a>
-                    </td>
-                  </tr>
-                </table>
-
                 <div style="margin-bottom:8px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#5C5952;">
                   Message
                 </div>
@@ -125,12 +106,18 @@ export function buildContactEmail(input: ContactEmailInput): RenderedContactEmai
                   ${safeMessageHtml}
                 </div>
 
-                <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-top:22px;">
                   <tr>
-                    <td style="border-radius:6px;background-color:#C15F3C;">
-                      <a href="${replyHref}" style="display:inline-block;padding:11px 20px;font-size:14px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:6px;">
-                        Reply to ${safeName}
-                      </a>
+                    <td align="center">
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="border-radius:6px;background-color:#C15F3C;">
+                            <a href="${replyHref}" style="display:inline-block;padding:11px 28px;font-size:13px;font-weight:700;letter-spacing:0.08em;color:#FFFFFF;text-decoration:none;border-radius:6px;">
+                              REPLY
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
                     </td>
                   </tr>
                 </table>
