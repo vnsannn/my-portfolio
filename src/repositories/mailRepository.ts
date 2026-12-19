@@ -1,3 +1,4 @@
+import { buildContactEmail } from '../lib/emailTemplate';
 import type { ContactDeliveryResult } from '../types/contact';
 
 export interface OutgoingContactEmail {
@@ -24,6 +25,11 @@ export class ResendMailRepository implements MailRepository {
   }
 
   async send(email: OutgoingContactEmail): Promise<ContactDeliveryResult> {
+    const rendered = buildContactEmail(email);
+    const fromHeader = this.config.fromEmail.includes('<')
+      ? this.config.fromEmail
+      : `vnsannn Portfolio <${this.config.fromEmail}>`;
+
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       signal: AbortSignal.timeout(10_000),
@@ -32,11 +38,12 @@ export class ResendMailRepository implements MailRepository {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: this.config.fromEmail,
+        from: fromHeader,
         to: [this.config.toEmail],
         reply_to: email.replyTo,
-        subject: `Portfolio inquiry from ${email.name}`,
-        text: `Name: ${email.name}\nEmail: ${email.replyTo}\n\n${email.message}`,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
       }),
     });
 
