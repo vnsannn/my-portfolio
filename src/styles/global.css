@@ -3,7 +3,6 @@
 :root,
 :root[data-theme="dark"] {
   --header-height: 69px;
-  --footer-height: 117px;
   --bg: #141413;
   --surface: #1C1B19;
   --surface-elevated: #252421;
@@ -116,6 +115,26 @@ code, pre, .font-mono {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 .site-container {
@@ -554,6 +573,16 @@ code, pre, .font-mono {
   overflow-x: auto;
   font-size: 13px;
   line-height: 1.6;
+}
+
+:root[data-theme="dark"] .prose-content pre.astro-code,
+:root[data-theme="dark"] .prose-content pre.astro-code span {
+  color: var(--shiki-dark, var(--text)) !important;
+}
+
+:root[data-theme="light"] .prose-content pre.astro-code,
+:root[data-theme="light"] .prose-content pre.astro-code span {
+  color: var(--shiki-light, var(--text)) !important;
 }
 
 .prose-content table {

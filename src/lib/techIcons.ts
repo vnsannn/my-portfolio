@@ -90,7 +90,6 @@ export const ICON_SPECS: Record<string, IconSpec> = {
       '<path fill="#1572B6" d="M3 2l1.6 18.2L12 22l7.4-1.8L21 2H3z"></path>' +
       '<path fill="#33A9DC" d="M12 3.5v17l6-1.5L19.4 3.5H12z"></path>' +
       '<path fill="#EBEBEB" d="M12 10.5H7.2l.2 2.2H12v-2.2zm0-4.5H6.8l.2 2.2H12V6zm0 10.5l-2.5-.7-.2-1.8H7.1l.3 3.5 4.6 1.3v-2.3z"></path>' +
-      '<path fill="#FFFFFF" d="M12 10.5v2.2h2.9l-.3 3.1-2.6.7v2.3l4.6-1.3.6-7H12zm0-4.5v2.2h5.5l-.2 2.3h-2.1l.1-.8H12V6h5.7l.2-2.2H12z" opacity="0"></path>' +
       '<path fill="#FFFFFF" d="M12 6v2.2h3.5l-.2 2.3H12v2.2h3l-.3 3.1-2.7.7v2.3l4.6-1.3.7-7.7.4-3.8H12z"></path>',
   },
 

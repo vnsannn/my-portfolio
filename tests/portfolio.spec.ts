@@ -509,4 +509,51 @@ test.describe('Portfolio UI and navigation flows', () => {
       termMetrics.actionsWidth - 24,
     );
   });
+
+  test('passes audit fixes: light Shiki contrast, opaque mobile nav, hash reveal, OG meta, and 404', async ({
+    page,
+  }) => {
+    await page.goto('/#contact');
+    await page.waitForTimeout(250);
+    const contactReveals = page.locator('#contact .reveal');
+    const revealCount = await contactReveals.count();
+    expect(revealCount).toBeGreaterThan(0);
+    for (let i = 0; i < revealCount; i++) {
+      await expect(contactReveals.nth(i)).toHaveClass(/is-visible/);
+    }
+
+    await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:description"]')).toHaveCount(1);
+    await expect(page.locator('.skip-link')).toHaveAttribute('href', '#main-content');
+
+    // Opaque mobile nav drawer
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.click('#menu-toggle');
+    const navBg = await page
+      .locator('#mobile-nav')
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(navBg.startsWith('rgb(')).toBe(true);
+    await page.keyboard.press('Escape');
+
+    // Light-mode Shiki code block tokens use dark readable foreground text
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/projects/os-concurrency-lab');
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-theme', 'light');
+    });
+    const tokenBrightness = await page.evaluate(() => {
+      const span = document.querySelector('.prose-content pre.astro-code span');
+      if (!span) return 255;
+      const match = getComputedStyle(span).color.match(/\d+/g);
+      if (!match || match.length < 3) return 255;
+      return (Number(match[0]) + Number(match[1]) + Number(match[2])) / 3;
+    });
+    expect(tokenBrightness).toBeLessThan(140);
+
+    // Custom 404 page
+    const res = await page.goto('/nonexistent-route-check');
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Page Not Found');
+    await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/');
+  });
 });

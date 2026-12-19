@@ -28,7 +28,7 @@ const payloadJson = JSON.stringify({
   shippingFee: SHIPPING_FEE,
   questions: QUIZ_QUESTIONS,
   rrProcesses: DEFAULT_RR_PROCESSES,
-});
+}).replace(/</g, '\\u003c');
 ---
 
 <section class="playground-section" aria-labelledby="playground">

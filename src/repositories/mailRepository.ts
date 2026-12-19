@@ -26,6 +26,7 @@ export class ResendMailRepository implements MailRepository {
   async send(email: OutgoingContactEmail): Promise<ContactDeliveryResult> {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(10_000),
       headers: {
         Authorization: `Bearer ${this.config.apiKey}`,
         'Content-Type': 'application/json',
