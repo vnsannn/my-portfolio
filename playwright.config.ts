@@ -27,5 +27,9 @@ export default defineConfig({
     url: 'http://localhost:3000',
     reuseExistingServer: true,
     timeout: 30_000,
+    env: {
+      ASTRO_TELEMETRY_DISABLED: '1',
+      RESEND_API_KEY: '',
+    },
   },
 });
