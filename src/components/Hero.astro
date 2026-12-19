@@ -6,17 +6,21 @@ import { siteProfile } from '../data/site';
   <div class="site-container">
     <div class={siteProfile.avatarUrl ? 'hero-grid' : ''}>
       {siteProfile.avatarUrl && (
-        <figure class="portrait-card interactive-card hero-enter delay-2">
-          <div class="portrait-frame">
-            <img
-              src={siteProfile.avatarUrl}
-              alt={siteProfile.avatarAlt ?? siteProfile.fullName}
-              loading="eager"
-              decoding="async"
-            />
+        <figure class="portrait-blob-wrap hero-enter delay-2">
+          <div class="portrait-blob-stage">
+            <div class="portrait-blob-accent" aria-hidden="true"></div>
+            <div class="portrait-blob">
+              <img
+                src={siteProfile.avatarUrl}
+                alt={siteProfile.avatarAlt ?? siteProfile.fullName}
+                loading="eager"
+                decoding="async"
+              />
+            </div>
           </div>
           <figcaption class="portrait-caption">
             <span>{siteProfile.handle}</span>
+            <span class="caption-muted">&middot;</span>
             <span class="caption-muted">Bulacan, PH</span>
           </figcaption>
         </figure>
@@ -167,38 +171,79 @@ import { siteProfile } from '../data/site';
     gap: 12px;
   }
 
-  .portrait-card {
+  @keyframes blobMorph {
+    0%,
+    100% {
+      border-radius: 58% 42% 52% 48% / 44% 55% 45% 56%;
+    }
+    33% {
+      border-radius: 46% 54% 42% 58% / 56% 43% 57% 44%;
+    }
+    66% {
+      border-radius: 62% 38% 58% 42% / 48% 58% 42% 52%;
+    }
+  }
+
+  .portrait-blob-wrap {
     margin: 0;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
   }
 
-  .portrait-frame {
-    aspect-ratio: 4 / 4.5;
+  .portrait-blob-stage {
+    position: relative;
+    width: 100%;
+    max-width: 288px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .portrait-blob-accent {
+    position: absolute;
+    inset: -6px;
+    border: 1.5px solid var(--accent);
+    background: var(--hero-glow);
+    opacity: 0.72;
+    transform: translate(10px, 10px) rotate(8deg);
+    border-radius: 48% 52% 58% 42% / 55% 44% 56% 45%;
+    animation: blobMorph 14s ease-in-out infinite reverse;
+    pointer-events: none;
+  }
+
+  .portrait-blob {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    border-radius: 6px;
     background: var(--surface-elevated);
-    border: 1px solid var(--border);
+    border: 2px solid var(--border-strong);
+    border-radius: 58% 42% 52% 48% / 44% 55% 45% 56%;
+    animation: blobMorph 11s ease-in-out infinite;
+    transition: border-color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .portrait-frame img {
+  .portrait-blob-stage:hover .portrait-blob {
+    border-color: var(--accent);
+    transform: scale(1.02);
+  }
+
+  .portrait-blob img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: 55% 18%;
-    transform: scale(1.16);
+    transform: scale(1.18);
     transform-origin: 55% 16%;
   }
 
   .portrait-caption {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 8px;
-    padding: 10px 4px 2px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     color: var(--text);
@@ -206,6 +251,13 @@ import { siteProfile } from '../data/site';
 
   .caption-muted {
     color: var(--text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-blob,
+    .portrait-blob-accent {
+      animation: none;
+    }
   }
 
   .meta-bar {
@@ -249,8 +301,12 @@ import { siteProfile } from '../data/site';
       margin-bottom: 40px;
     }
 
-    .portrait-card {
-      max-width: 280px;
+    .portrait-blob-wrap {
+      align-items: flex-start;
+    }
+
+    .portrait-blob-stage {
+      max-width: 260px;
     }
   }
 

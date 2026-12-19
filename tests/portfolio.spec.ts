@@ -14,12 +14,17 @@ test.describe('Portfolio UI and navigation flows', () => {
     const naturalWidth = await portrait.evaluate((el: HTMLImageElement) => el.naturalWidth);
     expect(naturalWidth).toBeGreaterThan(0);
 
-    // Portrait sits to the left of hero copy on desktop
-    const portraitBox = await page.locator('.portrait-card').boundingBox();
+    // Portrait blob sits to the left of hero copy on desktop
+    const portraitBox = await page.locator('.portrait-blob-wrap').boundingBox();
     const copyBox = await page.locator('.hero-copy').boundingBox();
     expect(portraitBox).not.toBeNull();
     expect(copyBox).not.toBeNull();
     expect(portraitBox!.x).toBeLessThan(copyBox!.x);
+
+    const blobRadius = await page
+      .locator('.portrait-blob')
+      .evaluate((el) => getComputedStyle(el).borderRadius);
+    expect(blobRadius).not.toBe('0px');
 
     await expect(page.locator('section.surface-hero')).toHaveCount(1);
     await expect(page.locator('section.surface-projects')).toHaveCount(1);
