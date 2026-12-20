@@ -7,7 +7,6 @@ const year = new Date().getFullYear();
   <div class="site-container footer-inner">
     <div class="footer-left">
       <span>&copy; {year} {siteProfile.shortName} ({siteProfile.handle})</span>
-      <span class="kbd-hint">Keys: <kbd>&larr;</kbd> / <kbd>&rarr;</kbd>, <kbd>T</kbd></span>
     </div>
     <a href="#top" class="back-to-top">
       <span>Back to top</span>
@@ -51,23 +50,6 @@ const year = new Date().getFullYear();
     gap: 14px;
   }
 
-  .kbd-hint {
-    color: var(--text-muted);
-    font-size: 11px;
-    opacity: 0.85;
-  }
-
-  .kbd-hint kbd {
-    display: inline-block;
-    padding: 1px 5px;
-    border-radius: 4px;
-    border: 1px solid var(--border-strong);
-    background: var(--surface);
-    color: var(--text);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-  }
-
   .back-to-top {
     display: inline-flex;
     align-items: center;
@@ -87,12 +69,6 @@ const year = new Date().getFullYear();
 
   @media (max-width: 760px) {
     .back-to-top {
-      display: none;
-    }
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .kbd-hint {
       display: none;
     }
   }
