@@ -186,29 +186,28 @@ import { siteProfile } from '../data/site';
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 260px;
-    height: 260px;
+    width: 960px;
+    height: 220px;
     transform: translate(-50%, -50%);
     border-radius: 50%;
     background: radial-gradient(
-      circle,
-      rgba(217, 119, 87, 0.24) 0%,
-      rgba(217, 119, 87, 0.08) 38%,
-      transparent 70%
+      ellipse closest-side,
+      rgba(217, 119, 87, 0.085) 0%,
+      rgba(217, 119, 87, 0.035) 45%,
+      transparent 100%
     );
-    filter: blur(8px);
-    opacity: 0.85;
+    opacity: 0.9;
     pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    transition: opacity 0.25s ease;
     z-index: 0;
   }
 
   :global(:root[data-theme='light']) .brand-mark::before {
     background: radial-gradient(
-      circle,
-      rgba(193, 95, 60, 0.18) 0%,
-      rgba(193, 95, 60, 0.06) 38%,
-      transparent 70%
+      ellipse closest-side,
+      rgba(193, 95, 60, 0.065) 0%,
+      rgba(193, 95, 60, 0.025) 45%,
+      transparent 100%
     );
   }
 
@@ -219,7 +218,6 @@ import { siteProfile } from '../data/site';
 
   .brand:hover .brand-mark::before {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.08);
   }
 
   .nav-links {
