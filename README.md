@@ -61,3 +61,10 @@ src/
 - **GitHub:** https://github.com/vnsannn
 - **Facebook:** https://www.facebook.com/vnsannn
 - **Email:** viencalderon15@gmail.com
+
+## License
+
+This repository uses a split license:
+
+- **Source code:** Licensed under the [MIT License](./LICENSE).
+- **Personal content & brand assets:** **All rights reserved** under [LICENSE-ASSETS](./LICENSE-ASSETS). Portrait photography (`public/images/`), the Folded `V.` mark and favicon (`public/favicon.svg` and inline SVG in `src/components/Header.astro`), personal metadata (`src/data/site.ts`), and original MDX case studies and technical notes (`src/content/`) may not be reused, redistributed, or used to impersonate the author without prior written permission.

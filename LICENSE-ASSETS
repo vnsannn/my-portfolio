@@ -1,0 +1,21 @@
+Asset and Content License
+
+Copyright (c) 2026 Vien Fritzgerald Calderon. All rights reserved.
+
+The MIT License in the accompanying LICENSE file applies only to the source code
+of this repository. It does NOT apply to the following personal content, written
+works, and brand assets, which are excluded from the MIT License and remain the
+exclusive property of Vien Fritzgerald Calderon:
+
+- Portrait photography (`public/images/`)
+- Custom Folded `V.` brand mark and favicon (`public/favicon.svg` and the
+  inline logo SVG in `src/components/Header.astro`)
+- Personal profile, bio, and timeline metadata (`src/data/site.ts`)
+- Original project case studies and MDX technical notes (`src/content/`)
+
+These assets and written works may not be copied, redistributed, modified,
+republished, or used to impersonate the author without prior written permission
+from Vien Fritzgerald Calderon.
+
+For licensing inquiries or permission requests, contact:
+viencalderon15@gmail.com
