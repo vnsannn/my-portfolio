@@ -81,7 +81,7 @@ export function buildContactEmail(input: ContactEmailInput): RenderedContactEmai
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                   <tr>
                     <td style="vertical-align:middle;">
-                      <span style="display:inline-block;background-color:#141413;color:#D97757;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:12px;font-weight:700;padding:5px 7px;border-radius:5px;line-height:1;">&gt;_</span>
+                      <span style="display:inline-block;background-color:#141413;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:800;letter-spacing:-0.04em;padding:5px 8px;border-radius:5px;line-height:1;"><span style="color:#F5F4EE;">V</span><span style="color:#D97757;">.</span></span>
                       <span style="display:inline-block;margin-left:8px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:14px;font-weight:700;color:#1A1918;vertical-align:middle;">vnsannn</span>
                     </td>
                     <td align="right" style="vertical-align:middle;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:11px;color:#5C5952;">

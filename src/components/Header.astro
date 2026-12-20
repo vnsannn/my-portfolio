@@ -5,7 +5,13 @@ import { siteProfile } from '../data/site';
 <header class="site-header">
   <div class="site-container header-inner">
     <a href="/" class="brand" aria-label={`${siteProfile.handle} home`}>
-      <span class="brand-mark" aria-hidden="true">&gt;_</span>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+          <path d="M4.2 6.5H10.8L15.6 21.8L11.8 25.5L4.2 6.5Z" fill="var(--text)"></path>
+          <path d="M11.8 25.5L15.6 21.8L20.6 6.5H27.2L17.4 25.5H11.8Z" fill="var(--accent)"></path>
+          <circle cx="25.6" cy="22.8" r="3.1" fill="var(--accent)"></circle>
+        </svg>
+      </span>
       <span>{siteProfile.handle}</span>
     </a>
 
@@ -164,6 +170,11 @@ import { siteProfile } from '../data/site';
     background: var(--surface-elevated);
     color: var(--accent);
     font-size: 13px;
+    transition: border-color 0.15s ease;
+  }
+
+  .brand:hover .brand-mark {
+    border-color: var(--accent);
   }
 
   .nav-links {
